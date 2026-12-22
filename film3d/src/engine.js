@@ -144,7 +144,7 @@ export function renderStage(st, update, t, n = PASSES, shutter = 0.5 / FPS) {
     K.position.set(kd.pos[0] + Math.cos(a) * r, kd.pos[1] + Math.sin(a * 1.3) * r * 0.6, kd.pos[2] + Math.sin(a) * r);
     K.target.position.set(...kd.target);
     const h = hemi[Math.floor((i * hemi.length) / n) % hemi.length];
-    skyL.target.position.copy(center); skyL.position.set(center.x + h[0] * 30, center.y + h[1] * 30, center.z + h[2] * 30);
+    skyL.target.position.copy(center); skyL.position.set(center.x + h[0] * (st.skyD || 30), center.y + h[1] * (st.skyD || 30), center.z + h[2] * (st.skyD || 30));
     renderer.setRenderTarget(rtScene); renderer.clear(); renderer.render(st.scene, cam);
     mAdd.uniforms.k.value = 1 / n;
     renderer.autoClear = false; if (i === 0) { renderer.setRenderTarget(rtAcc); renderer.setClearColor(0, 0); renderer.clear(); }

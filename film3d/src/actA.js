@@ -17,7 +17,7 @@ function museum() {
     st.add(box(0.4, 14, 60, wall, s * 7.4, 7, 20));
     for (let i = 0; i < 10; i++) { const z = -2 + i * 4.2, hue = (i * 77 + (s > 0 ? 40 : 0)) % 360; const tx = canvasTex(128, 160, (c) => { const g = c.createLinearGradient(0, 0, 60, 160); g.addColorStop(0, `hsl(${hue},25%,45%)`); g.addColorStop(1, `hsl(${hue + 30},30%,14%)`); c.fillStyle = g; c.fillRect(0, 0, 128, 160); c.fillStyle = `hsl(${hue + 180},20%,60%)`; c.beginPath(); c.arc(64, 62, 20, 0, 7); c.fill(); c.beginPath(); c.ellipse(64, 135, 42, 46, 0, 3.14, 6.28); c.fill(); }); st.add(box(0.12, 2.6, 2.1, trim, s * 7.1, 3.6, z), panel(tx, 1.8, 2.3, s * 7.03, 3.6, z, { r: [0, -s * HP, 0] })); st.add(M(new THREE.SphereGeometry(0.07, 10, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color(9, 6, 3) }), s * 6.6, 5.4, z, { cast: false })); } }
   for (const z of [6, 16, 28]) st.point(0xffb060, 26, [-5.8, 4.8, z], 14), st.point(0xffb060, 26, [5.8, 4.8, z], 14);
-  st.point(0xffe0b0, 7, [0, 2.6, 0.45], 3.2); st.point(0xffc890, 9, [1.2, 3.2, 6.5], 7); st.point(0x7a93c0, 26, [0, 4.5, -3.4], 14);
+  st.point(0xffe0b0, 5, [0.55, 1.75, 1.35], 3); st.point(0xffc890, 9, [1.2, 3.2, 6.5], 7); st.point(0x7a93c0, 26, [0, 4.5, -3.4], 14);
   // socle, vitrine, gilet
   const marble = mat(0x20242b, { rough: 0.18, wear: 0.3, bump: 0.05 }); st.add(box(1.7, 0.2, 1.7, marble, 0, 0.1, 0), box(1.35, 0.95, 1.35, marble, 0, 0.6, 0), box(1.6, 0.12, 1.6, trim, 0, 1.12, 0));
   st.add(panel(textTex("GILET TACTIQUE\noccasion", { w: 512, h: 150, bg: "#c39a4e", fg: "#20160a", size: 50 }), 0.85, 0.25, 0, 0.66, 0.69));
@@ -35,14 +35,14 @@ function museum() {
   return { st, v, gl, shards, posts, vis, nico, tag, mi, fire, ml };
 }
 function buildHook() {
-  const m = museum(), { st, nico } = m; m.shards.visible = false; const Z0 = 7.5, Z1 = 2.0;
+  const m = museum(), { st, nico } = m; m.shards.visible = false; st.grade.exposure = 1.7; st.skyL.intensity = 1.1; st.point(0x9fb8e8, 22, [-3, 4.5, 5], 14); const Z0 = 7.5, Z1 = 2.0;
   let sm, deb, gs, trail;
   return { st, update(t, c) {
     const tHit = c[3].end + 0.75, tTag = c[2].end - 0.05, tM = c[3].at + 0.15;
     if (!sm) { sm = new P.Smoke(st, [...P.boom(tHit, [0, 1.8, 0.6], { n: 90, k: 1.15, seed: 4 }), ...Array.from({ length: 26 }, (_, i) => { const R = rng(i + 40); return { t0: tHit + 0.05 + R() * 0.1, pos: [(R() - 0.5) * 1.6, 1.2 + R(), 1], vel: [(R() - 0.5) * 5, (R() - 0.3) * 4, 11 + R() * 9], s0: 0.3, s1: 1.7, life: 3, heat: 0.9, cool: 0.3 + R() * 0.25, grey: 0.25 }; })]); deb = new P.Debris(st, new THREE.TetrahedronGeometry(0.1), P.glass({ op: 0.5 }), 160, tHit, { pos: [0, 1.9, 0.3], k: 8, up: 7, vz: 4, spread: 1.2 }); const R = rng(3); trail = new P.Smoke(st, Array.from({ length: 70 }, (_, i) => ({ t0: 0, pos: [0, 0, 0], vel: [(R() - 0.5) * 0.8, (R() - 0.5) * 0.8, 0], s0: 0.08, s1: 0.34, life: 1.1, heat: 0, grey: 0.6, rise: 0.1 }))); }
     // Nico avance entre les cordons
     nico.hop(t, [0, 0, Z0], [0, 0, Z1], 0.1, c[1].end - 0.1, { h: 0.12 }); nico.rotation.y = Math.PI; nico.rest();
-    m.st.grade.fade = prog(t, 0, 0.5); m.st.key.intensity = 5.5 * (t < 0.35 ? 0.02 : t < 0.42 ? 0.7 : t < 0.5 ? 0.15 : 1);
+    m.st.grade.fade = 1; m.st.key.intensity = 5.5 * (t < 0.1 ? 0.15 : t < 0.16 ? 0.8 : t < 0.22 ? 0.2 : 1);
     m.tag.position.set(0, lerp(9, 3.22, E.bounce(prog(t, tTag, 0.75))), 0.95); m.tag.rotation.z = Math.sin((t - tTag) * 7) * 0.05 * Math.exp(-(t - tTag) * 1.2) * (t > tTag ? 1 : 0);
     // missile : arrive par la galerie, ralenti, s'arrête presque sur la vitre
     const slow = tHit - 0.62, mz = t < slow ? lerp(46, 3.3, E.io(prog(t, tM, slow - tM)) * 0.2 + prog(t, tM, slow - tM) * 0.8) : lerp(3.3, 1.35, prog(t, slow, 0.56)); const on = t > tM && t < tHit;
@@ -63,8 +63,8 @@ function buildHook() {
 function buildApres() {
   const m = museum(), { st, nico } = m; m.gl.visible = m.v.visible = m.tag.visible = false; m.posts.visible = false; m.vis.forEach((f) => (f.visible = false)); m.st.key.intensity = 5; st.kd.pos = [2.6, 8, 7]; st.kd.target = [0, 1.4, 2]; st.point(0xffa050, 14, [-2.4, 2.6, 3.6], 8);
   nico.mat.userData.u.soot_.value = 0.62; nico.at(-0.42, 0, 2.9, 0.06); const R = rng(6);
-  const sm = new P.Smoke(st, Array.from({ length: 80 }, (_, i) => { const s = i % 2 ? 1 : -1; return { t0: -0.6 - R() * 0.5, pos: [s * R() * 1.6, 0.2 + R() * 3, 2.6 + R() * 3.2], vel: [s * (1.5 + R() * 4), R() * 0.8, -0.5 + R()], s0: 0.7, s1: 1.2, life: 1.3 + R() * 1.2, grey: 0.14 + R() * 0.16, drag: 0.9 }; }));
-  const hat = Array.from({ length: 34 }, (_, i) => ({ t0: i * 0.33 - 1, pos: [-0.42 + (R() - 0.5) * 0.2, 1.95, 2.85], vel: [(R() - 0.5) * 0.25, 0.5, 0], s0: 0.03, s1: 0.13, life: 1.6, grey: 0.3, rise: 0.35 })); const sm2 = new P.Smoke(st, [...hat, ...Array.from({ length: 24 }, (_, i) => ({ t0: i * 0.45 - 1, pos: [(R() - 0.5) * 0.9, 1.2, (R() - 0.5) * 0.9], vel: [(R() - 0.5) * 0.3, 0.7, 0], s0: 0.1, s1: 0.24, life: 2.0, grey: 0.2, rise: 0.4 }))]);
+  const sm = new P.Smoke(st, Array.from({ length: 80 }, (_, i) => { const s = i % 2 ? 1 : -1; return { t0: -0.6 - R() * 0.5, pos: [s * R() * 1.6, 0.2 + R() * 3, 2.6 + R() * 3.2], vel: [s * (1.5 + R() * 4), R() * 0.8, -0.5 + R()], s0: 0.8, s1: 1.4, life: 1.2 + R() * 1.1, grey: 0.14 + R() * 0.16, drag: 0.9 }; }));
+  const hat = Array.from({ length: 34 }, (_, i) => ({ t0: i * 0.33 - 1, pos: [-0.42 + (R() - 0.5) * 0.2, 1.95, 2.85], vel: [(R() - 0.5) * 0.25, 0.5, 0], s0: 0.02, s1: 0.09, life: 1.4, grey: 0.22, rise: 0.35 })); const sm2 = new P.Smoke(st, [...hat, ...Array.from({ length: 0 }, (_, i) => ({ t0: i * 0.45 - 1, pos: [(R() - 0.5) * 0.9, 1.2, (R() - 0.5) * 0.9], vel: [(R() - 0.5) * 0.3, 0.7, 0], s0: 0.1, s1: 0.3, life: 2.2, grey: 0.13, rise: 0.4 }))], { op: 0.5 });
   const bits = inst(new THREE.TetrahedronGeometry(0.09), P.glass({ op: 0.45 }), 90); for (let i = 0; i < 90; i++) setI(bits, i, (R() - 0.5) * 6, 0.03, (R() - 0.3) * 6, R() * 6, R() * 6, 0, 0.4 + R()); st.add(bits);
   const bar = st.add(new THREE.Group()); bar.add(box(0.5, 0.15, 0.09, mat(0x070708, { rough: 0.25, wear: 0.05 }), 0, 0, 0, { rad: 0.02 }), panel(textTex("BIP", { w: 512, h: 150, bg: "#070708", fg: "#fff", size: 118, font: "400 {}px Ops" }), 0.44, 0.125, 0, 0, 0.0465));
   const tear = M(new THREE.SphereGeometry(0.02), mat(0xffffff)); tear.visible = false;
@@ -86,7 +86,7 @@ function buildCash() {
   const lampM = [0, 1, 2].map((i) => { const m = new THREE.MeshBasicMaterial({ color: 0 }); for (const s of [-1, 1]) st.add(box(3, 0.1, 0.4, m, s * 3, 8 + i * 1.2, -1 - i * 3.6)); return m; });
   const tA = st.add(new THREE.Group()), tag = (txt, w, h, s) => { const g = new THREE.Group(); g.add(box(w, h, 0.05, mat(0xf0b92d, { rough: 0.35 }), 0, 0, 0, { rad: 0.02 }), panel(textTex(txt, { w: 1024, h: Math.round((1024 * h) / w), bg: "#f0b92d", size: s, border: "#14181c", pad: 20 }), w * 0.96, h * 0.92, 0, 0, 0.028)); return g; };
   const t4 = tag("400 €", 0.8, 0.36, 300), t5 = tag("50 000 €", 2.5, 0.8, 210); tA.add(t4, t5); t4.visible = t5.visible = false;
-  const lg = st.add(P.logo(1.9, 0.25)); lg.visible = false;
+  const lg = st.add(P.logo(1.5, 0.22, mat(0xa9a598, { rough: 0.35 }))); lg.visible = false;
   const lit = (k) => { lights.forEach((l, i) => { l.intensity = 42 * k[i]; lampM[i].color.setScalar(1.6 * k[i]); rows.forEach((r) => {}); }); };
   return { st, suite(t, c) { // « Et les 50 000 ? »
       const on = [0.55, 0.95, 1.35].map((a) => (t > a ? (t < a + 0.06 ? 0.4 : 1) : 0)); lit(on); st.key.intensity = 0.25 + 2.9 * E.out(prog(t, 0.55, 1)); st.skyL.intensity = 0.25 + 0.5 * prog(t, 0.55, 1);
@@ -97,7 +97,7 @@ function buildCash() {
       nico.at(-0.05, top, -1.35, 0).rest().face({ lid: blink(t, 0.42) }); nico.reach("L", 0.62, 1.02, 0.25).head(t > c[0].end ? 0.25 : 0); nico.mat.userData.u.soot_.value = 0;
       bl.forEach((b, i) => { b.visible = true; b.bend(0.03, i); const k = E.out(prog(t, 0.0 + i * 0.1, 0.35)); b.position.set(-0.45 + i * 0.3, lerp(1.6, 0.05 + i * 0.012, k), 1.4 + (i % 2) * 0.12); b.rotation.set(-HP + (1 - k) * 1.2, 0, 0.2 * (i - 1.5)); });
       t4.visible = true; const k4 = E.back(prog(t, a + d * 0.3, 0.3)); t4.position.set(0, 0.36, 1.05); t4.rotation.set(-0.15, 0, -0.04); t4.scale.setScalar(Math.max(0.001, k4));
-      const tt = c[0].end + 0.0, k5 = prog(t, tt, 0.22); t5.visible = k5 > 0; t5.position.set(0, 1.25, lerp(2.4, -0.62, E.in2(k5))); t5.rotation.z = 0.03; lg.visible = true; lg.position.set(0, top + 2.95, -1.7);
+      const tt = c[0].end + 0.0, k5 = prog(t, tt, 0.22); t5.visible = k5 > 0; t5.position.set(0, 1.25, lerp(2.4, -0.62, E.in2(k5))); t5.rotation.z = 0.03; lg.visible = true; lg.position.set(0, top + 2.65, -1.7);
       camK(st, t, [[0, [0.35, 1.5, 4.0], [0, 0.02, 1.0], 34], [t1, [0.25, 1.4, 3.8], [0, 0.02, 1.0], 34], [c[0].end - 0.1, [0.5, 1.9, 7.6], [0, 2.65, -1.4], 37, E.io5], [c[0].end + 2, [0.35, 1.9, 7.2], [0, 2.65, -1.4], 37]], { ap: 0.9, on: t < t1 + 0.3 ? [0, 0.3, 1.2] : [0, 2, -1.2], shake: shake(t, tt + 0.22, 0.05, 0.35) });
     } };
 }
@@ -136,7 +136,7 @@ function buildGalere() {
   } };
 }
 export const A = [
-  { key: "hook", lead: 0.55, cues: [["En 2023,", 0.12], ["j'ai acheté le gilet d'occasion le plus cher du monde.", 0.18], ["Il m'a coûté 50 400 €.", 0.95], ["Et non, à ce prix-là, il faisait pas pare-missile.", 1.55]], build: buildHook, sfx: (c) => [["click", 0.35], ["hum", 0.4], ...Array.from({ length: 9 }, (_, i) => ["step", 0.3 + i * 0.29, 0.6]), ["clank", c[2].end + 0.22], ["alarm", c[3].at + 0.4], ["rocket", c[3].at + 0.1], ["slow", c[3].end + 0.1], ["boom", c[3].end + 0.75]] },
+  { key: "hook", lead: 0.25, cues: [["En 2023,", 0.12], ["j'ai acheté le gilet d'occasion le plus cher du monde.", 0.18], ["Il m'a coûté 50 400 €.", 0.95], ["Et non, à ce prix-là, il faisait pas pare-missile.", 1.55]], build: buildHook, sfx: (c) => [["click", 0.1], ["hum", 0.15], ...Array.from({ length: 9 }, (_, i) => ["step", 0.3 + i * 0.29, 0.6]), ["clank", c[2].end + 0.22], ["alarm", c[3].at + 0.4], ["rocket", c[3].at + 0.1], ["slow", c[3].end + 0.1], ["boom", c[3].end + 0.75]] },
   { key: "apres", lead: 0.9, cues: [["Il faisait rien, d'ailleurs.", 0.35], ["Je l'ai jamais reçu.", 0.35], ["Bref. Je me suis fait ████ de 400 balles.", 0.5]], build: buildApres, sfx: (c) => [["ring", 0], ["bip", c[2].at + (c[2].end - c[2].at) * 0.52]] },
   { key: "suite", set: "cash", fn: "suite", lead: 0.1, cues: [["Et les 50 000 ? Ça, c'est la suite.", 1.15]], build: buildCash, sfx: () => [["lamp", 0.55], ["lamp", 0.95], ["lamp", 1.35, 1.2]] },
   { key: "galere", lead: 0.1, cues: [["Si t'es militaire, tu sais déjà qu'acheter du matos d'occasion,", 0.05], ["c'est la galère.", 1.5], ["T'as deux options.", 1.5]], build: buildGalere, sfx: (c, d) => [["sea", 0, d], ...Array.from({ length: Math.floor(d / 0.85) }, (_, i) => ["drum", i * 0.85 + 0.2]), ["thunder", c[1].at + 0.35], ["neon", c[2].at + 0.15], ["neon", c[2].at + 0.45], ["door", c[2].at + 1.0]] },
