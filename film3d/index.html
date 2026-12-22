@@ -1,0 +1,4 @@
+<!doctype html><meta charset="utf-8"><title>Second Armor · film 3D</title><style>body{margin:0;background:#000}canvas{height:100vh;display:block;margin:auto}</style>
+<script type="importmap">{"imports":{"three":"/film3d/node_modules/three/build/three.module.js"}}</script>
+<canvas id="c"></canvas><script type="module" src="src/film.js"></script>
+<script type="module">const l=()=>{if(!window.ready)return setTimeout(l,50);const p=new URLSearchParams(location.search);if(p.has("headless"))return;let s=performance.now();const f=()=>{FILM.seek(((performance.now()-s)/1000)%FILM.T);requestAnimationFrame(f)};f()};l()</script>

@@ -1,0 +1,30 @@
+import * as X from "./engine.js"; const { THREE, FPS, W, H, renderer, renderStage, PASSES, clamp, E, prog } = X;
+import { scenes } from "./scenes.js";
+const Q = new URLSearchParams(location.search), out = document.getElementById("c"); out.width = +(Q.get("ow") || 1080); out.height = (out.width * 16) / 9; const c2 = out.getContext("2d"), K = out.width / 1080;
+for (const [n, f, w] of [["Inter8", "Inter-800", "800"], ["Inter8", "Inter-600", "600"], ["Ops", "BlackOpsOne", "400"]]) { const ff = new FontFace(n, `url(/fonts/${f}.woff2)`, { weight: w }); document.fonts.add(await ff.load()); }
+// minutage : chaque réplique dure le temps de se lire, plus une pause
+const only = Q.get("only"); let T = 0; const shots = [];
+for (const s of scenes) { let t = s.lead ?? 0.1; const cues = (s.cues || []).map(([raw, hold = 0.2, o = {}]) => { const text = raw.replace(/« /g, '«\u00a0').replace(/ ([»?!:;€])/g, '\u00a0$1').replace(/(\d) (?=\d{3})/g, '$1\u00a0'); const n = text.replace(/[|█]/g, "").length, d = o.d ?? Math.max(1.0, 0.35 + n / 17.5); const q = { text, at: t, end: t + d, ...o }; t += d + hold; return q; }); const dur = Math.round(Math.max(t, s.min || 0) * FPS) / FPS; const sh = { ...s, cues, dur, from: T, to: T + dur }; if (!only || only.split(",").includes(s.key)) { shots.push(sh); T += dur; } }
+const built = {};
+function wrap(txt, max) { const out = []; for (const seg of txt.split("|")) { let l = ""; for (const w of seg.trim().split(" ")) { const n = l ? l + " " + w : w; if (c2.measureText(n).width > max && l) { out.push(l); l = w; } else l = n; } out.push(l); } return out; }
+// équilibre : pages de 2 lignes au plus, lignes de longueurs voisines, jamais un mot seul
+function paginate(text) { const bal = (words, k) => { if (k < 2) return [words.join(" ")]; const tot = words.join(" ").length, out = []; let l = [], n = 0; for (const w of words) { const cur = l.join(" ").length; if (out.length < k - 1 && l.length && n + cur + w.length / 2 > (tot * (out.length + 1)) / k) { out.push(l.join(" ")); n += cur + 1; l = []; } l.push(w); } out.push(l.join(" ")); return out; };
+  const pages = []; for (const seg of text.split("|")) { const words = seg.trim().split(" "), n = wrap(seg, 930).length; const P = bal(words, Math.ceil(n / 2)); for (const p of P) { const m = Math.min(2, wrap(p, 930).length); let L = bal(p.split(" "), m); if (L.some((x) => c2.measureText(x).width > 980)) L = wrap(p, 930); pages.push(L); } } return pages; }
+function subs(sh, t) {
+  const q = sh.cues.find((q) => t >= q.at && t < q.end + 0.12); if (!q || !q.text) return;
+  c2.save(); c2.scale(K, K); const size = 66; c2.font = `800 ${size}px Inter8`; c2.textAlign = "left"; c2.textBaseline = "middle"; c2.lineJoin = "round";
+  // blocs de deux lignes au plus
+  const pages = q.pages || (q.pages = paginate(q.text));
+  const len = pages.map((p) => p.join(" ").length + 6), tot = len.reduce((a, b) => a + b, 0), u = clamp((t - q.at) / (q.end - q.at), 0, 0.9999) * tot; let i = 0, a = 0; while (u >= a + len[i]) a += len[i++];
+  const p = pages[i], t0 = q.at + (a / tot) * (q.end - q.at), Y = sh.subY || 1420; let wi = 0;
+  p.forEach((l, j) => { let x = 540 - c2.measureText(l).width / 2; const y = Y + (j - (p.length - 1) / 2) * size * 1.2; for (const w of l.split(" ")) { const k = prog(t, t0 + wi * 0.035, 0.14); if (k > 0) { c2.save(); c2.globalAlpha = k; c2.translate(0, (1 - E.out(k)) * 16); if (/█/.test(w)) { c2.fillStyle = "#000"; const ww = c2.measureText(w).width; c2.fillRect(x - 4, y - 38, ww + 8, 74); } else { c2.shadowColor = "rgba(0,0,0,.55)"; c2.shadowBlur = 22 * K; c2.strokeStyle = "rgba(6,8,10,.82)"; c2.lineWidth = 13; c2.strokeText(w, x, y); c2.shadowBlur = 0; c2.fillStyle = "#fff"; c2.fillText(w, x, y); } c2.restore(); } x += c2.measureText(w + " ").width; wi++; } });
+  c2.restore();
+}
+function seek(t) {
+  t = clamp(t, 0, T - 1e-4); const sh = shots.find((s) => t < s.to) || shots[shots.length - 1], lt = t - sh.from, id = sh.set || sh.key;
+  if (!built[id]) { for (const k in built) if (k !== id) { built[k].st.scene.traverse((o) => { if (o.shadow?.map) { o.shadow.map.dispose(); o.shadow.map = null; } }); delete built[k]; } built[id] = sh.build(); }
+  const b = built[id], fn = b[sh.fn || "update"]; const cut = b.cutAt; renderStage(b.st, (x) => fn(x, sh.cues, sh.dur), lt, sh.n || PASSES, sh.shutter ?? 0.5 / FPS);
+  c2.drawImage(renderer.domElement, 0, 0, out.width, out.height); if (b.overlay) { c2.save(); c2.scale(K, K); b.overlay(c2, lt, sh.cues, sh.key); c2.restore(); } if (!sh.noSubs) subs(sh, lt);
+}
+window.FILM = { FPS, T, shots: shots.map((s) => ({ key: s.key, from: s.from, to: s.to, cues: s.cues.map((q) => ({ text: q.text, at: s.from + q.at, end: s.from + q.end })), sfx: (typeof s.sfx === "function" ? s.sfx(s.cues, s.dur) : []).map(([n, a, v]) => [n, +(s.from + a).toFixed(3), v ?? 1]) })), seek, grab: (t, q = 0.93) => { seek(t); return out.toDataURL("image/jpeg", q); } };
+window.ready = true;
