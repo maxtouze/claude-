@@ -135,13 +135,13 @@ W = lambda k, o: next(ST[k][0] + float(np.interp(o, np.arange(len(s["map"])) / 1
 q_ = lambda k, i, e="at": next(s for s in info["shots"] if s["key"] == k)["cues"][i][e]
 f_ = lambda k: ST[k][0]
 theme(.3, q_("hook", 3) + .2, 96, g=.85)                                    # musée ; silence dès que le missile part
-poum(q_("apres", 1, "end") + .1, 38, .4)                                       # « Je l'ai jamais reçu. » … poum
+poum(q_("apres", 2, "end") + .15, 38, .4)                                       # « Je l'ai jamais reçu. » … poum
 theme(W("suite", 1.4), ST["suite"][1], 88, "tuba", comp=False, up=-24, g=.9)
-theme(f_("galere") + .2, q_("galere", 2) - .1, 60 / .85 * 2 * 1.2, "basson", up=-12, comp=False, g=.75, lent=1.3)  # calé sur le tambour des rameurs
-theme(f_("depot") + .1, q_("depot", 1) - .05, 108, g=.8); theme(q_("depot", 1), q_("depot", 2, "end") - .4, 164, full=True, g=.8)  # la recherche s'emballe, puis s'arrête net
-c0 = q_("algo", 0); tL = c0 + (q_("algo", 0, "end") - c0) * .52; spa(f_("algo"), tL)
-put(mu, tL + .1, nappe([38, 39, 45], q_("algo", 1) + 1.4 - tL), .24, 0, .3); poum(q_("algo", 2, "end") + .15, 38, .45)
-theme(f_("ancienne") + .15, q_("ancienne", 1) + 1.4, 100, up=-12, g=.95); poum(q_("ancienne", 2, "end") + .75, 33, .4)
+theme(f_("galere") + .2, q_("galere", 2) - .1, 60 / .85 * 2 * 1.05, "basson", up=-12, comp=False, g=.75, lent=1.3)  # calé sur le tambour des rameurs
+theme(f_("depot") + .1, q_("depot", 2, "end") - .05, 104, g=.75)  # s'arrête net sur le bon porte-plaques
+c0 = q_("algo", 0); tL = c0 + (q_("algo", 0, "end") - c0) * .5; spa(f_("algo"), tL)
+put(mu, tL + .1, nappe([38, 39, 45], q_("algo", 1, "end") + .1 - tL), .24, 0, .3); poum(q_("algo", 3, "end") + .2, 38, .45)
+theme(f_("ancienne") + .15, q_("ancienne", 5, "end"), 100, up=-12, g=.95); poum(q_("ancienne", 6, "end") + .25, 33, .4)
 tA = f_("armee"); tl = q_("armee", 1); tl += (q_("armee", 1, "end") - tl) * .36; roulement(W("armee", .5), tl - .12, .34); theme(tl + .55, ST["armee"][1], 112, "basson", True, True, g=1.15)
 spa(f_("modo"), W("modo", 1.33)); theme(W("modo", 2.4), f_("cout") - .05, 108, "basson", True, True, g=.85); theme(f_("cout") + .1, q_("cout", 0, "end"), 96, g=.8)
 theme(f_("banquiere") + .1, q_("banquiere", 2) - .1, 176, "basson", full=True, up=12, g=.7); theme(q_("banquiere", 2) + .2, ST["banquiere"][1] - 1.35, 88, "tuba", comp=False, up=-24, g=.7)
