@@ -1,5 +1,5 @@
 import { THREE, Stage, mat, clamp, lerp, prog, E, key, rng, wob, shake, canvasTex } from "./engine.js";
-import { fig, crowdGeo, OLIVE, TAN, NAVY, GREY, BLUEG, BLACKP, MAROON, SAND } from "./figure.js";
+import { fig, crowdGeo, beretGeo, OLIVE, TAN, NAVY, GREY, BLUEG, BLACKP, MAROON, SAND } from "./figure.js";
 import * as P from "./props.js"; const { M, G, box, cyl, panel, textTex, setI, inst } = P;
 const HP = Math.PI / 2, add3 = (a, b) => a.map((x, i) => x + b[i]);
 export const NICO = { vest: false, head: "beret", color: OLIVE };
@@ -30,7 +30,7 @@ function museum() {
   const vis = [[-2.1, 2.6, "short", BLUEG], [-2.3, 4.0, "bun", MAROON, 1], [2.1, 2.4, "cap", GREY], [2.4, 3.8, "helmet", TAN], [-2.0, 5.6, "cap", SAND], [2.2, 5.4, "short", NAVY]].map(([x, z, head, color, skirt], i) => st.add(fig({ head, color, skirt: !!skirt })).at(x, 0, z, Math.atan2(-x, -z + 0.4)).face({ lid: 0.25 + (i % 3) * 0.12, y: 0.4 }));
   const nico = st.add(fig(NICO));
   // étiquette de prix, sur deux câbles
-  const tag = st.add(new THREE.Group()); tag.add(box(2.3, 0.86, 0.1, mat(0xf0b92d, { rough: 0.35, wear: 0.15 }), 0, 0, 0, { rad: 0.04 }), panel(textTex("50 400 €", { w: 1024, h: 384, bg: "#f0b92d", size: 230, border: "#14181c", pad: 22 }), 2.2, 0.78, 0, 0, 0.056)); for (const s of [-1, 1]) tag.add(cyl(0.012, 9, mat(0x333333, { metal: 1 }), s * 0.95, 4.9, 0));
+  const tag = st.add(new THREE.Group()); tag.add(box(2.3, 0.86, 0.1, mat(0xf0b92d, { rough: 0.35, wear: 0.15 }), 0, 0, 0, { rad: 0.04 }), panel(textTex("50 400 €", { w: 1024, h: 384, bg: "#f0b92d", size: 200, border: "#14181c", pad: 22 }), 2.2, 0.78, 0, 0, 0.056)); for (const s of [-1, 1]) tag.add(cyl(0.012, 9, mat(0x333333, { metal: 1 }), s * 0.95, 4.9, 0));
   const mi = st.add(P.missile(0.8)); mi.visible = false; const fire = [0, 1, 2].map((i) => { const m = M(new THREE.ConeGeometry(0.1 - i * 0.028, 0.75 - i * 0.2, 16), new THREE.MeshBasicMaterial({ color: new THREE.Color(...[[2.2, 0.6, 0.08], [4, 1.8, 0.3], [5, 4.4, 3]][i]) }), 0, 0, -1.3, { cast: false, r: [-HP, 0, 0] }); mi.add(m); return m; }); const ml = new THREE.PointLight(0xff8030, 0, 14); st.scene.add(ml);
   return { st, v, gl, shards, posts, vis, nico, tag, mi, fire, ml };
 }
@@ -41,7 +41,7 @@ function buildHook() {
     const tHit = c[3].end + 0.75, tTag = c[2].end - 0.05, tM = c[3].at + 0.15;
     if (!sm) { sm = new P.Smoke(st, [...P.boom(tHit, [0, 1.8, 0.6], { n: 90, k: 1.15, seed: 4 }), ...Array.from({ length: 26 }, (_, i) => { const R = rng(i + 40); return { t0: tHit + 0.05 + R() * 0.1, pos: [(R() - 0.5) * 1.6, 1.2 + R(), 1], vel: [(R() - 0.5) * 5, (R() - 0.3) * 4, 11 + R() * 9], s0: 0.3, s1: 1.7, life: 3, heat: 0.9, cool: 0.3 + R() * 0.25, grey: 0.25 }; })]); deb = new P.Debris(st, new THREE.TetrahedronGeometry(0.1), P.glass({ op: 0.5 }), 160, tHit, { pos: [0, 1.9, 0.3], k: 8, up: 7, vz: 4, spread: 1.2 }); const R = rng(3); trail = new P.Smoke(st, Array.from({ length: 70 }, (_, i) => ({ t0: 0, pos: [0, 0, 0], vel: [(R() - 0.5) * 0.8, (R() - 0.5) * 0.8, 0], s0: 0.08, s1: 0.34, life: 1.1, heat: 0, grey: 0.6, rise: 0.1 }))); }
     // Nico avance entre les cordons
-    const nx = t < c[1].end + 0.05 ? -0.5 : 0; nico.hop(t, [nx, 0, Z0], [nx, 0, Z1], 0.1, c[1].end - 0.1, { h: 0.12 }); nico.rotation.y = Math.PI; nico.rest();
+    const nx = t < c[1].end + 0.05 ? -0.5 : t < tM ? -0.62 : 0; nico.hop(t, [nx, 0, Z0], [nx, 0, Z1], 0.1, c[1].end - 0.1, { h: 0.12 }); nico.rotation.y = Math.PI; nico.rest();
     m.st.grade.fade = 1; m.st.key.intensity = 5.5 * (t < 0.1 ? 0.15 : t < 0.16 ? 0.8 : t < 0.22 ? 0.2 : 1);
     m.tag.position.set(0, lerp(9, 3.22, E.bounce(prog(t, tTag, 0.75))), 0.95); m.tag.rotation.z = Math.sin((t - tTag) * 7) * 0.05 * Math.exp(-(t - tTag) * 1.2) * (t > tTag ? 1 : 0);
     // missile : arrive par la galerie, ralenti, s'arrête presque sur la vitre
@@ -53,28 +53,52 @@ function buildHook() {
     nico.head(0, -0.12, 0).face({ lid: 0.45, y: 0.4 });
     if (t > slow) { const k = E.io(prog(t, slow + 0.05, 0.25)); nico.head(-k * 0.75, -0.15 * k, 0).face({ lid: 0.45, x: -k * 0.8, y: 0.3 * k }); }
     const boomd = t > tHit; m.gl.visible = m.v.visible = !boomd; m.shards.visible = boomd; m.tag.visible = !boomd; if (boomd) m.st.grade.white = 0.95 * Math.exp(-(t - tHit) * 13); else m.st.grade.white = 0; m.st.grade.bloom = 0.7; sm.update(t); deb.update(t);
-    if (t < c[1].end + 0.05) camK(st, t, [[0, [0.75, 1.15, 11], [0, 1.6, 0], 34], [c[1].at + 0.2, [0.7, 1.5, 9.4], [0, 1.75, 0], 33], [c[1].end + 0.05, [0.55, 2.05, 5.6], [0, 1.85, 0], 32]], { on: [0, 1.6, lerp(6, 0.3, E.io(prog(t, 0.6, 1.4)))], ap: 1.2 });
-    else if (t < tM) camK(st, t, [[c[1].end + 0.05, [-1.6, 1.0, 5.0], [0.05, 2.0, 0.4], 42], [tM, [-1.35, 0.95, 4.6], [0.05, 2.25, 0.4], 42]], { ap: 0.8, shake: shake(t, tTag + 0.28, 0.05, 0.4), on: [0, 2, 0.9] });
-    else if (t < slow) { const k = prog(t, tM, slow - tM); st.look([mx2 * 0.6 - 0.75 + Math.sin(t * 2) * 0.2, my + 0.55, mz + 4.4 + wob(t * 8) * 0.05], [mx2 * 0.4, lerp(1.9, 2.1, k), mz - 4], { fov: 58, ap: 0.5, on: [mx2, my, mz], roll: Math.sin(t * 3.4) * 0.09 }); }
-    else if (t < tHit) camK(st, t, [[slow, [-4.3, 1.55, 3.6], [0, 1.85, 1.9], 38], [tHit, [-3.7, 1.6, 3.9], [0, 1.9, 1.6], 38]], { ap: 1, on: [0, 1.7, 2], hand: 0.004 });
+    if (t < c[1].end + 0.05) camK(st, t, [[0, [0.75, 1.15, 11], [0, 1.6, 0], 34], [c[1].at + 0.2, [0.7, 1.5, 9.4], [0, 1.75, 0], 33], [c[1].end + 0.05, [0.6, 1.9, 7.3], [0, 1.8, 0], 32]], { on: [0, 1.6, lerp(6, 0.3, E.io(prog(t, 0.6, 1.4)))], ap: 1.2 });
+    else if (t < tM) camK(st, t, [[c[1].end + 0.05, [0.5, 1.5, 7.9], [-0.02, 2.02, 0.4], 39], [tM, [0.4, 1.5, 7.5], [-0.02, 2.05, 0.4], 39]], { ap: 0.8, shake: shake(t, tTag + 0.28, 0.05, 0.4), on: [0, 2, 0.9] });
+    else if (t < slow) { const k = prog(t, tM, slow - tM); st.look([mx2 * 0.6 - 1.25 + Math.sin(t * 2) * 0.2, my + 0.95, mz + 4.7 + wob(t * 8) * 0.05], [mx2 * 0.4, lerp(1.75, 1.95, k), mz - 4], { fov: 56, ap: 0.5, on: [mx2, my, mz], roll: Math.sin(t * 3.4) * 0.09 }); }
+    else if (t < tHit) camK(st, t, [[slow, [-3.3, 1.7, 6.6], [0, 2.0, 1.7], 43], [tHit, [-2.9, 1.7, 6.7], [0, 2.0, 1.5], 43]], { ap: 1, on: [0, 1.7, 2], hand: 0.004 });
     else camK(st, t, [[tHit, [-0.5, 1.7, 5.4], [0, 1.9, 0], 42], [tHit + 0.9, [-0.5, 1.7, 7.0], [0, 1.9, 0], 42]], { shake: shake(t, tHit, 0.5, 0.9), ap: 0.6 });
   } };
 }
 function buildApres() {
-  const m = museum(), { st, nico } = m; m.gl.visible = m.v.visible = m.tag.visible = false; m.posts.visible = false; m.vis.forEach((f) => (f.visible = false)); m.st.key.intensity = 5; st.kd.pos = [2.6, 8, 7]; st.kd.target = [0, 1.4, 2]; st.point(0xffa050, 14, [-2.4, 2.6, 3.6], 8);
-  nico.mat.userData.u.soot_.value = 0.62; nico.at(-0.42, 0, 2.9, 0.06); const R = rng(6);
+  const m = museum(), { st, nico } = m; m.gl.visible = m.v.visible = m.tag.visible = false; m.posts.visible = false; m.vis.forEach((f) => (f.visible = false)); m.st.key.intensity = 5; st.kd.pos = [2.6, 8, 7]; st.kd.target = [0, 1.4, 2]; st.point(0xffa050, 14, [-2.4, 2.6, 3.6], 8); st.point(0xffd9a8, 9, [0.6, 2.7, 5.6], 6);
+  const nu = st.add(fig({ ...NICO, head: "short" })); for (const n of [nico, nu]) n.mat.userData.u.soot_.value = 0.62; const NX = -0.1, NZ = 2.9, R = rng(6);
   const sm = new P.Smoke(st, Array.from({ length: 80 }, (_, i) => { const s = i % 2 ? 1 : -1; return { t0: -0.6 - R() * 0.5, pos: [s * R() * 1.6, 0.2 + R() * 3, 2.6 + R() * 3.2], vel: [s * (1.5 + R() * 4), R() * 0.8, -0.5 + R()], s0: 0.8, s1: 1.4, life: 1.2 + R() * 1.1, grey: 0.14 + R() * 0.16, drag: 0.9 }; }));
-  const hat = Array.from({ length: 0 }, (_, i) => ({ t0: i * 0.33 - 1, pos: [-0.42 + (R() - 0.5) * 0.2, 1.95, 2.85], vel: [(R() - 0.5) * 0.25, 0.5, 0], s0: 0.02, s1: 0.09, life: 1.4, grey: 0.22, rise: 0.35 })); const sm2 = new P.Smoke(st, [...hat, ...Array.from({ length: 0 }, (_, i) => ({ t0: i * 0.45 - 1, pos: [(R() - 0.5) * 0.9, 1.2, (R() - 0.5) * 0.9], vel: [(R() - 0.5) * 0.3, 0.7, 0], s0: 0.1, s1: 0.3, life: 2.2, grey: 0.13, rise: 0.4 }))], { op: 0.5 });
   const bits = inst(new THREE.TetrahedronGeometry(0.09), P.glass({ op: 0.45 }), 90); for (let i = 0; i < 90; i++) setI(bits, i, (R() - 0.5) * 6, 0.03, (R() - 0.3) * 6, R() * 6, R() * 6, 0, 0.4 + R()); st.add(bits);
-  const bar = st.add(new THREE.Group()); bar.add(box(0.5, 0.15, 0.09, mat(0x070708, { rough: 0.25, wear: 0.05 }), 0, 0, 0, { rad: 0.02 }), panel(textTex("BIP", { w: 512, h: 150, bg: "#070708", fg: "#fff", size: 118, font: "400 {}px Ops" }), 0.44, 0.125, 0, 0, 0.0465));
-  const fl = [[0.075, 0.3, 4.5, 0.9, 0.1], [0.045, 0.2, 7, 3.2, 0.7]].map(([r, h, ...k]) => { const g = new THREE.SphereGeometry(r, 20, 16); const q = g.attributes.position; for (let i = 0; i < q.count; i++) { const y = q.getY(i) / r; q.setXYZ(i, q.getX(i) * (1 - 0.55 * Math.max(0, y)) , y > 0 ? y * h : y * r * 0.7, q.getZ(i) * (1 - 0.55 * Math.max(0, y))); } const m = M(g, new THREE.MeshBasicMaterial({ color: new THREE.Color(...k), transparent: true, opacity: 0.85, depthWrite: false }), 0.06, 0.47, 0.02, { cast: false }); nico.hd.add(m); return m; }); const flL = new THREE.PointLight(0xff9030, 2, 2.5); flL.position.set(0.1, 0.62, 0.15); nico.hd.add(flL);
-  const tear = M(new THREE.SphereGeometry(0.02), mat(0xffffff)); tear.visible = false;
+  const bar = st.add(new THREE.Group()); bar.add(box(0.5, 0.15, 0.09, mat(0x070708, { rough: 0.25, wear: 0.05 }), 0, 0, 0, { rad: 0.02 }), panel(textTex("BIP", { w: 512, h: 150, bg: "#070708", fg: "#fff", size: 118, font: "400 {}px Ops" }), 0.44, 0.125, 0, 0, 0.0465)); bar.scale.setScalar(1.25);
+  const fl = [[0.075, 0.3, 4.5, 0.9, 0.1], [0.045, 0.2, 7, 3.2, 0.7]].map(([r, h, ...k]) => { const g = new THREE.SphereGeometry(r, 20, 16); const q = g.attributes.position; for (let i = 0; i < q.count; i++) { const y = q.getY(i) / r; q.setXYZ(i, q.getX(i) * (1 - 0.55 * Math.max(0, y)), y > 0 ? y * h : y * r * 0.7, q.getZ(i) * (1 - 0.55 * Math.max(0, y))); } const m = M(g, new THREE.MeshBasicMaterial({ color: new THREE.Color(...k), transparent: true, opacity: 0.85, depthWrite: false }), 0.06, 0.47, 0.02, { cast: false }); nico.hd.add(m); return m; }); const flL = new THREE.PointLight(0xff9030, 2, 2.5); flL.position.set(0.1, 0.62, 0.15); nico.hd.add(flL);
+  // le colis : il tombe dans ses bras, il l'ouvre, il n'y a rien dedans (une mouche)
+  const cg = st.add(new THREE.Group()), ct = P.carton(0.74, 0.5, 0.52, { label: false }); ct.position.y = -0.25; cg.add(ct); ct.add(panel(textTex("GILET\n400 €", { w: 256, h: 160, bg: "#f3efe6", fg: "#14202e", size: 56 }), 0.3, 0.19, 0.17, 0.2, 0.279));
+  const chip = st.add(M(new THREE.CapsuleGeometry(0.035, 0.05, 4, 10), mat(0xf4f1e8, { rough: 0.8 }))), fly = st.add(new THREE.Group()); fly.add(M(new THREE.SphereGeometry(0.022, 10, 8), mat(0x0b0b0d))); const wg = [-1, 1].map((s) => { const w = M(new THREE.PlaneGeometry(0.05, 0.03), P.glass({ op: 0.6 }), s * 0.03, 0.015, 0, { cast: false }); fly.add(w); return w; });
+  const puffs = new P.Smoke(st, Array.from({ length: 16 }, () => { const a = R() * 6.28; return { t0: 0, pos: [NX + (R() - 0.5) * 0.3, 1.92, NZ], vel: [Math.cos(a) * 0.9, 0.8 + R() * 0.6, Math.sin(a) * 0.9], s0: 0.05, s1: 0.2, life: 0.9, grey: 0.35 }; }));
+  // les cinq
+  const gang = [[-1.12, 3.25, -1], [1.0, 3.35, 1], [-0.82, 2.15, -1], [0.92, 2.3, 1], [0.32, 2.02, 1]].map(([x, z, s], i) => ({ f: st.add(fig({ head: "hood", color: [0x4a4f63, 0x5a4652, 0x46535c, 0x565060, 0x4d4a58][i], coat: i % 2 === 1 })), x, z, s }));
+  const bills = [0, 1, 2, 3].map(() => st.add(P.bill(0.42))), ber = st.add(M(beretGeo(), nico.mat)), V3 = () => new THREE.Vector3();
   return { st, update(t, c) {
-    sm.update(t); sm2.update(t); m.st.grade.white = 0; nico.rest(); const back = E.io(prog(t, c[1].at + 0.15, 0.4)) - E.io(prog(t, c[2].at - 0.25, 0.35));
-    nico.head(back * 1.0 + 0.0, 0.02, 0).face({ lid: blink(t, 0.5, 1.9), x: back * 0.9, y: -0.05 });
-    const tp = c[2].at - 0.1, fo = 1 - prog(t, tp + 0.1, 0.1), fk = 1 + 0.16 * Math.sin(t * 23) + 0.1 * Math.sin(t * 41 + 1); fl.forEach((f, i) => { f.visible = fo > 0; f.scale.set(fo * (1 + 0.08 * Math.sin(t * 31 + i)), Math.max(0.01, fo * fk), fo); f.rotation.z = Math.sin(t * 11 + i) * 0.14; }); flL.intensity = 2 * fo * fk; { const u = E.io(prog(t, tp - 0.25, 0.3)) * (1 - E.io(prog(t, tp + 0.5, 0.3))); if (u > 0) nico.reach("R", lerp(-0.33, -0.06, u), lerp(0.78, 2.02, u) + (t > tp ? Math.abs(Math.sin((t - tp) * 16)) * 0.05 * u : 0), lerp(0.05, 0.16, u), 1.2); }
-    const tb = c[2].at + (c[2].end - c[2].at) * 0.52, k = prog(t, tb - 0.16, 0.16); bar.visible = k > 0; const jx = shake(t, tb, 0.015, 0.3)[0]; bar.position.set(-0.42 + 0.02, lerp(2.7, 1.585, E.in2(k)) + jx, 3.13); bar.rotation.z = -0.05; bar.rotation.y = 0.06;
-    camK(st, t, [[0, [-0.1, 1.72, 6.6], [-0.2, 1.42, 2.6], 36], [c[1].at, [-0.08, 1.74, 6.3], [-0.2, 1.42, 2.6], 36], [c[2].at - 0.2, [0.0, 1.78, 6.2], [-0.16, 1.44, 2.6], 36], [c[2].end + 0.3, [-0.36, 1.66, 5.0], [-0.42, 1.5, 2.9], 31]], { on: back > 0.5 ? [0, 1.7, 0] : [-0.42, 1.7, 3.0], ap: 1.4, shake: shake(t, tb, 0.02, 0.3), hand: 0.008 });
+    const tD = c[0].end + 0.12, tO = c[1].at + 0.3, tT = c[1].at + 0.75, tW = c[2].at - 0.14, tb = c[2].at + (c[2].end - c[2].at) * 0.46, wide = t >= tW, tB5 = tb + 0.62;
+    sm.update(t); m.st.grade.white = 0; const N = wide && t > tB5 ? nu : nico; nico.visible = N === nico; nu.visible = N === nu; for (const n of [nico, nu]) n.at(NX, 0, NZ, 0.05).rest(); nico.tilt.rotation.x = 0;
+    const fo = 1 - prog(t, tD - 0.02, 0.1), fk = 1 + 0.16 * Math.sin(t * 23) + 0.1 * Math.sin(t * 41 + 1); fl.forEach((f, i) => { f.visible = fo > 0; f.scale.set(fo * (1 + 0.08 * Math.sin(t * 31 + i)), Math.max(0.01, fo * fk), fo); f.rotation.z = Math.sin(t * 11 + i) * 0.14; }); flL.intensity = 2 * fo * fk; puffs.p.forEach((p, i) => (p.t0 = tD + i * 0.02)); puffs.update(wide ? -9 : t);
+    st.grade.exposure = wide ? 1.65 : 1.35; cg.visible = !wide; chip.visible = fly.visible = false;
+    if (!wide) {
+      const up = E.io(prog(t, tD - 0.42, 0.3)), k = prog(t, tD - 0.3, 0.3), sq = t > tD ? 0.09 * Math.exp(-(t - tD) * 9) * Math.cos((t - tD) * 28) : 0, ti = E.back(prog(t, tT, 0.4)), hold = prog(t, tD, 0.01);
+      const y = lerp(5.2, 1.0, E.in2(k)) - sq; cg.position.set(NX, y - ti * 0.16, NZ + 0.5 + ti * 0.1); cg.rotation.set(ti * 1.22, 0, t > tT + 0.35 && t < tT + 0.75 ? Math.sin((t - tT) * 38) * 0.05 : 0); ct.open(E.back(prog(t, tO, 0.28))); cg.visible = k > 0;
+      nico.reach("L", lerp(0.33, 0.47, up), lerp(0.78, 0.98 - sq - ti * 0.12, up), lerp(0.05, 0.42, up)).reach("R", -lerp(0.33, 0.47, up), lerp(0.78, 0.98 - sq - ti * 0.12, up), lerp(0.05, 0.42, up)); nico.tilt.rotation.x = hold * sq * 0.6;
+      const look = E.io(prog(t, tD - 0.05, 0.2)) * (1 - E.io(prog(t, tT + 0.35, 0.25))); nico.head(0, 0.02 + look * 0.4, 0).face({ lid: blink(t, 0.5, 1.9), y: -0.05 - look * 0.6 });
+      const u = t - tT - 0.28; chip.visible = u > 0; if (u > 0) { const yf = 1.05 - 4.6 * u * u; chip.position.set(NX + 0.06 + u * 0.12, yf > 0.04 ? yf : 0.04 + Math.abs(Math.sin((u - 0.47) * 13)) * 0.16 * Math.exp(-(u - 0.47) * 6), NZ + 0.98 + u * 0.25); chip.rotation.set(u * 9, 0, u * 7); }
+      const w = t - tT - 0.42; fly.visible = w > 0; if (w > 0) { fly.position.set(NX + 0.1 + Math.sin(w * 7) * 0.3 * Math.min(1, w * 2) + w * 0.3, 1.18 + w * 0.75 + Math.sin(w * 15) * 0.06, NZ + 0.95 + Math.cos(w * 6) * 0.12); wg.forEach((q, i) => (q.rotation.y = (i ? 1 : -1) * Math.sin(t * 150) * 0.9)); nico.face({ lid: 0.45, x: clamp(fly.position.x - NX, -0.5, 0.8), y: 0.3 }); }
+    }
+    bar.visible = wide && t > tb - 0.14; if (bar.visible) { const k = prog(t, tb - 0.14, 0.14); bar.position.set(NX + 0.02, lerp(3.0, 1.585, E.in2(k)) + shake(t, tb, 0.015, 0.3)[0], NZ + 0.25); bar.rotation.set(0, 0.06, -0.05); }
+    bills.forEach((b) => (b.visible = wide)); ber.visible = wide && t > tB5; gang.forEach(({ f }) => (f.visible = wide));
+    if (wide) {
+      if (N === nico || t < tb + 0.8) { const dn = E.io(prog(t, tb + 0.5, 0.3)); N.reach("L", lerp(0.1, 0.33, dn), lerp(1.12, 0.78, dn), lerp(0.42, 0.05, dn)).reach("R", -lerp(0.1, 0.33, dn), lerp(1.12, 0.78, dn), lerp(0.42, 0.05, dn)); }
+      const lk = Math.sin(clamp((t - tb) / 0.5) * Math.PI * 2) * 0.45 * (t < tb + 0.5 ? 1 : 0); N.head(lk, t > tb + 0.9 ? 0 : 0.08, 0).face({ lid: blink(t, 0.5, 0.6), x: lk }); N.tilt.rotation.z = t > tb && t < tb + 0.8 ? Math.sin((t - tb) * 26) * 0.05 * (1 - (t - tb) / 0.8) : 0;
+      gang.forEach(({ f, x, z, s }, i) => { const g = i < 4 ? tb + i * 0.11 : tB5, out = g + 0.16, ox = s * (3.3 + (i % 3) * 0.35), wx = NX + x;
+        if (t < out) { f.hop(t, [ox, 0, z], [wx, 0, z], tW - 0.18 + i * 0.05, tW + 0.42 + i * 0.05, { n: 3, h: 0.14 }); const k = E.io(prog(t, tW + 0.4 + i * 0.05, 0.12)); f.rotation.y = lerp(-s * 1.57, Math.atan2(-x, NZ - z), k); } else f.hop(t, [wx, 0, z], [ox * 1.25, 0, z + (i > 1 ? -0.2 : 0.4)], out, out + 0.75, { n: 4, h: 0.16 });
+        const r = E.io(prog(t, g - 0.18, 0.16)), top = i === 4; f.rest().face({ lid: 0.2 }); if (r > 0) f.reach("R", lerp(-0.33, -0.05, r), lerp(0.78, top ? (t > out ? 1.45 : 1.8) : 1.2, r), lerp(0.05, top && t > out ? 0.4 : 0.52, r)); f.updateMatrixWorld(true);
+        const h = f.arms.R.hand.getWorldPosition(V3()), k = E.io(prog(t, g, 0.1)); if (!top) { const b = bills[i], a = (i - 1.5) * 0.3; b.bend(0.03, t * 9 + i); b.position.set(lerp(NX + a * 0.42, h.x, k), lerp(1.33 - Math.abs(a) * 0.08, h.y + 0.06, k), lerp(NZ + 0.55 + i * 0.012, h.z + 0.04, k)); b.rotation.set(-0.15, 0, -a * (1 - k) + (k ? Math.sin(t * 20 + i) * 0.15 : 0)); b.visible = Math.abs(b.position.x) < 4; } else { ber.position.set(lerp(NX, h.x, k), lerp(1.485, h.y - 0.24, k), lerp(NZ, h.z + 0.05, k)); ber.rotation.z = k * 0.3; } });
+    }
+    if (!wide) camK(st, t, [[0, [0.15, 1.75, 7.9], [NX, 1.42, NZ], 36], [c[1].at, [0.12, 1.8, 7.5], [NX, 1.38, NZ], 36], [c[2].at, [0.08, 1.85, 7.0], [NX, 1.34, NZ], 36]], { on: [NX, 1.5, NZ + 0.2], ap: 0.9, shake: shake(t, tD, 0.04, 0.3), hand: 0.008 });
+    else camK(st, t, [[tW, [0.35, 2.05, 11.2], [NX, 1.35, 2.7], 39], [c[2].end + 1.4, [0.15, 1.95, 10.4], [NX, 1.38, 2.7], 39]], { on: [NX, 1.4, NZ], ap: 0.5, shake: shake(t, tb, 0.025, 0.3), hand: 0.008 });
   } };
 }
 // ================= LA MONTAGNE DE BILLETS =================
@@ -100,7 +124,7 @@ function buildCash() {
       bl.forEach((b, i) => { b.visible = true; b.bend(0.03, i); const k = E.out(prog(t, 0.0 + i * 0.1, 0.35)); b.position.set(-0.45 + i * 0.3, lerp(1.6, 0.05 + i * 0.012, k), 1.4 + (i % 2) * 0.12); b.rotation.set(-HP + (1 - k) * 1.2, 0, 0.2 * (i - 1.5)); });
       t4.visible = true; const k4 = E.back(prog(t, a + d * 0.3, 0.3)); t4.position.set(0, 0.36, 1.05); t4.rotation.set(-0.15, 0, -0.04); t4.scale.setScalar(Math.max(0.001, k4));
       const tt = c[0].end + 0.0, k5 = prog(t, tt, 0.22); t5.visible = k5 > 0; t5.position.set(0, 1.25, lerp(2.4, -0.62, E.in2(k5))); t5.rotation.z = 0.03; lg.visible = true; lg.position.set(0, top + 2.65, -1.7);
-      camK(st, t, [[0, [0.35, 1.5, 4.0], [0, 0.02, 1.0], 34], [t1, [0.25, 1.4, 3.8], [0, 0.02, 1.0], 34], [c[0].end - 0.1, [0.5, 1.9, 7.6], [0, 2.65, -1.4], 37, E.io5], [c[0].end + 2, [0.35, 1.9, 7.2], [0, 2.65, -1.4], 37]], { ap: 0.9, on: t < t1 + 0.3 ? [0, 0.3, 1.2] : [0, 2, -1.2], shake: shake(t, tt + 0.22, 0.05, 0.35) });
+      camK(st, t, [[0, [0.35, 1.9, 5.7], [0, 0.22, 0.9], 34], [t1, [0.25, 1.8, 5.5], [0, 0.22, 0.9], 34], [c[0].end - 0.1, [0.5, 1.9, 7.6], [0, 2.65, -1.4], 37, E.io5], [c[0].end + 2, [0.35, 1.9, 7.2], [0, 2.65, -1.4], 37]], { ap: 0.9, on: t < t1 + 0.3 ? [0, 0.3, 1.2] : [0, 2, -1.2], shake: shake(t, tt + 0.22, 0.05, 0.35) });
     } };
 }
 // ================= LA GALÈRE =================
@@ -139,7 +163,7 @@ function buildGalere() {
 }
 export const A = [
   { key: "hook", lead: 0.25, cues: [["En 2023,", 0.12], ["j'ai acheté le gilet d'occasion le plus cher du monde.", 0.18], ["Il m'a coûté 50 400 €.", 0.95], ["Et non, à ce prix-là, il faisait pas pare-missile.", 1.55]], build: buildHook, sfx: (c) => [["click", 0.1], ["hum", 0.15], ...Array.from({ length: 9 }, (_, i) => ["step", 0.3 + i * 0.29, 0.6]), ["clank", c[2].end + 0.22], ["alarm", c[3].at + 0.4], ["rocket", c[3].at + 0.1], ["slow", c[3].end + 0.1], ["boom", c[3].end + 0.75]] },
-  { key: "apres", lead: 0.9, cues: [["Il faisait rien, d'ailleurs.", 0.35], ["Je l'ai jamais reçu.", 0.35], ["Bref. Je me suis fait ████ de 400 balles.", 0.5]], build: buildApres, sfx: (c) => [["ring", 0], ["step", c[2].at - 0.08, 0.6], ["psst", c[2].at], ["bip", c[2].at + (c[2].end - c[2].at) * 0.52]] },
+  { key: "apres", lead: 0.9, cues: [["Il faisait rien, d'ailleurs.", 0.5], ["Je l'ai jamais reçu.", 1.0], ["Bref. Je me suis fait ████ de 400 balles.", 1.05]], build: buildApres, sfx: (c) => { const tb = c[2].at + (c[2].end - c[2].at) * 0.46; return [["ring", 0], ["fall", c[0].end - 0.2, 0.7], ["thud", c[0].end + 0.12], ["psst", c[0].end + 0.2], ["cardboard", c[1].at + 0.3], ["fly", c[1].at + 1.15], ...Array.from({ length: 10 }, (_, i) => ["step", c[2].at - 0.25 + i * 0.065, 0.6]), ["bip", tb - 0.02], ...[0, 1, 2, 3].map((i) => ["bill", tb + i * 0.11]), ["whoosh", tb + 0.6], ...Array.from({ length: 12 }, (_, i) => ["step", tb + 0.2 + i * 0.09, 0.5])]; } },
   { key: "suite", set: "cash", fn: "suite", lead: 0.1, cues: [["Et les 50 000 ? Ça, c'est la suite.", 1.15]], build: buildCash, sfx: () => [["lamp", 0.55], ["lamp", 0.95], ["lamp", 1.35, 1.2]] },
   { key: "galere", lead: 0.1, cues: [["Si t'es militaire, tu sais déjà qu'acheter du matos d'occasion,", 0.05], ["c'est la galère.", 1.5], ["T'as deux options.", 1.5]], build: buildGalere, sfx: (c, d) => [["sea", 0, d], ...Array.from({ length: Math.floor(d / 0.85) }, (_, i) => ["drum", i * 0.85 + 0.2]), ["thunder", c[1].at + 0.35], ["neon", c[2].at + 0.15], ["neon", c[2].at + 0.45], ["door", c[2].at + 1.0]] },
 ];

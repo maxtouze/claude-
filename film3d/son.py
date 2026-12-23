@@ -62,7 +62,7 @@ def play(n, t, g):
     elif n == "horn": y = np.sign(np.sin(2 * np.pi * (430 + 9 * np.sin(tt(.75) * 42)) * tt(.75))); P(np.convolve(fade(y, .03, .2), np.ones(12) / 12, "same"), .065)
     elif n == "riser": P(fade(nz(1.9, 300, 5000), 1.6, .15) + fade(sw(110, 440, 1.9), 1.5, .2) * .3, .3)
     elif n.startswith("star"): f = 1046.5 * 2 ** ([0, 4, 7, 12, 16][int(n[4])] / 12); P(metal([f, f * 2.0, f * 3.0], 1.2, 4), .3, (int(n[4]) - 2) * .25, .6)
-    elif n == "crowd": d = 8.3; P(fade(nz(d, 350, 1700) * (.8 + .2 * np.sin(tt(d) * 5)), .2, .5), .16)
+    elif n == "crowd": d = 7.0; P(fade(nz(d, 350, 1700) * (.8 + .2 * np.sin(tt(d) * 5)), .2, .5), .16)
     elif n == "skate": [put(fx, t + i * .33, fade(nz(.26, 2200, 9000), .05, .16), .2, (-1) ** i * .3) for i in range(9)]
     elif n == "shot": P(tok(1, 340) * 2 + nz(.09, 700, 6000) * ex(.09, 60), .9, 0, .5); put(fx, t, fade(nz(.6, 500, 3500), .4, .1), .3)
     elif n == "goal": P(fade(sum(np.sign(np.sin(2 * np.pi * f * tt(1.3))) for f in (233, 294, 349)) * .12, .03, .4), .3, 0, .3); P(fade(nz(2.4, 500, 2600), .12, 1.7), .4)
@@ -76,6 +76,7 @@ def play(n, t, g):
     elif n == "msg": P(sw(520, 980, .09) * ex(.09, 18), .3, .1, .2)
     elif n == "msgin": P(np.concatenate([sw(880, 870, .08) * ex(.08, 22), sw(660, 650, .14) * ex(.14, 18)]), .3, -.1, .2)
     elif n == "roll": d = 1.4 * g; put(fx, t, fade(nz(d, 120, 900) * (.7 + .3 * np.sin(2 * np.pi * 23 * tt(d))), .1, .4), .3); put(fx, t + .1, fade(sw(1500, 1900, d * .5) * np.sin(2 * np.pi * 9 * tt(d * .5)), .1, .2), .02)
+    elif n == "fly": d = 1.0; P(fade(np.sign(np.sin(2 * np.pi * np.cumsum(205 + 28 * np.sin(2 * np.pi * 3.1 * tt(d))) / SR)), .1, .5), .05, .3)
     else: print("son inconnu", n)
 ST = {}
 for s in info["shots"]:
@@ -130,21 +131,22 @@ def spa(a, b): # musique d'ascenseur bienveillante : le thème en clochettes, en
     for bt, m, d in TH:
         if a + bt * .5 < b - .1: put(mu, a + bt * .5, cloche(mj(m, True) + 24, 1.3), .085, .3 * (-1) ** int(bt), .7)
 def poum(t, m=38, g=.55): put(mu, t, tuba(m, .3), g, 0, .3)
+W = lambda k, o: next(ST[k][0] + float(np.interp(o, np.arange(len(s["map"])) / 10, s["map"])) for s in info["shots"] if s["key"] == k)  # seconde de scène -> seconde de film
 q_ = lambda k, i, e="at": next(s for s in info["shots"] if s["key"] == k)["cues"][i][e]
 f_ = lambda k: ST[k][0]
-theme(.35, q_("hook", 3) + .25, 88, g=.85)                                    # musée ; silence dès que le missile part
+theme(.3, q_("hook", 3) + .2, 96, g=.85)                                    # musée ; silence dès que le missile part
 poum(q_("apres", 1, "end") + .1, 38, .4)                                       # « Je l'ai jamais reçu. » … poum
-theme(f_("suite") + 1.4, ST["suite"][1], 88, "tuba", comp=False, up=-24, g=.9)
-theme(f_("galere") + .2, q_("galere", 2) - .1, 60 / .85 * 2, "basson", up=-12, comp=False, g=.75, lent=1.3)  # calé sur le tambour des rameurs
-theme(f_("depot") + .1, q_("depot", 1) - .05, 100, g=.8); theme(q_("depot", 1), q_("depot", 2, "end") - .5, 152, full=True, g=.8)  # la recherche s'emballe, puis s'arrête net
+theme(W("suite", 1.4), ST["suite"][1], 88, "tuba", comp=False, up=-24, g=.9)
+theme(f_("galere") + .2, q_("galere", 2) - .1, 60 / .85 * 2 * 1.2, "basson", up=-12, comp=False, g=.75, lent=1.3)  # calé sur le tambour des rameurs
+theme(f_("depot") + .1, q_("depot", 1) - .05, 108, g=.8); theme(q_("depot", 1), q_("depot", 2, "end") - .4, 164, full=True, g=.8)  # la recherche s'emballe, puis s'arrête net
 c0 = q_("algo", 0); tL = c0 + (q_("algo", 0, "end") - c0) * .52; spa(f_("algo"), tL)
 put(mu, tL + .1, nappe([38, 39, 45], q_("algo", 1) + 1.4 - tL), .24, 0, .3); poum(q_("algo", 2, "end") + .15, 38, .45)
-theme(f_("ancienne") + .15, q_("ancienne", 1) + 1.6, 92, up=-12, g=.95); poum(q_("ancienne", 2, "end") + .75, 33, .4)
-tA = f_("armee"); tl = q_("armee", 1); tl += (q_("armee", 1, "end") - tl) * .36; roulement(tA + .5, tl - .12, .34); theme(tl + .55, ST["armee"][1], 104, "basson", True, True, g=1.15)
-spa(f_("modo"), f_("modo") + 1.33); theme(f_("modo") + 2.4, f_("cout") - .05, 100, "basson", True, True, g=.85); theme(f_("cout") + .1, q_("cout", 0, "end"), 96, g=.8)
+theme(f_("ancienne") + .15, q_("ancienne", 1) + 1.4, 100, up=-12, g=.95); poum(q_("ancienne", 2, "end") + .75, 33, .4)
+tA = f_("armee"); tl = q_("armee", 1); tl += (q_("armee", 1, "end") - tl) * .36; roulement(W("armee", .5), tl - .12, .34); theme(tl + .55, ST["armee"][1], 112, "basson", True, True, g=1.15)
+spa(f_("modo"), W("modo", 1.33)); theme(W("modo", 2.4), f_("cout") - .05, 108, "basson", True, True, g=.85); theme(f_("cout") + .1, q_("cout", 0, "end"), 96, g=.8)
 theme(f_("banquiere") + .1, q_("banquiere", 2) - .1, 176, "basson", full=True, up=12, g=.7); theme(q_("banquiere", 2) + .2, ST["banquiere"][1] - 1.35, 88, "tuba", comp=False, up=-24, g=.7)
-theme(f_("foule") + .1, q_("foule", 1) - .05, 96, comp=False, g=.8); roulement(q_("foule", 1), q_("foule", 1) + 1.7, .28); theme(q_("foule", 1) + 1.8, ST["foule"][1] - .1, 104, "basson", True, True, g=1.0)
-[poum(f_("sac") + .46 + i * .92, 38 if i % 2 == 0 else 33, .4) for i in range(3)]
+theme(f_("foule") + .1, q_("foule", 1) - .05, 96, comp=False, g=.8); roulement(q_("foule", 1), q_("foule", 1) + 1.7, .28); theme(q_("foule", 1) + 1.8, ST["foule"][1] - .1, 112, "basson", True, True, g=1.0)
+[poum(W("sac", .46 + i * .92), 38 if i % 2 == 0 else 33, .4) for i in range(3)]
 theme(f_("patinoire") + .1, q_("patinoire", 1) + .7, 120, "orgue", True, comp=False, g=1.0, lent=.9)   # l'orgue de la patinoire
 AM = [[50, 57, 62, 66, 69], [47, 54, 62, 66, 71], [43, 55, 62, 67, 71], [45, 52, 61, 64, 69]]; t = f_("amazonie") + .1; i = 0   # Micka : pas de blague, une guitare
 while t < ST["amazonie"][1] - .2:
@@ -152,7 +154,7 @@ while t < ST["amazonie"][1] - .2:
     for k, j in enumerate([0, 2, 3, 4, 3, 2]):
         if t + k * .43 < ST["amazonie"][1] - .1: put(mu, t + k * .43, guitare(ch[j]), .23, .15, .4)
     t += 2.58; i += 1
-theme(f_("appli") + .05, f_("recu") - .05, 104, "basson", True, True, g=.95); theme(f_("recu") + 1.4, ST["recu"][1], 88, "basson", True, g=.75); tf = ST["fin"][1]; theme(f_("fin") + .15, tf - 1.5, 104, "basson", True, True, g=1.0)
+theme(f_("appli") + .05, f_("recu") - .05, 112, "basson", True, True, g=.95); theme(W("recu", 1.4), ST["recu"][1], 88, "basson", True, g=.75); tf = ST["fin"][1]; theme(f_("fin") + .15, tf - 1.5, 112, "basson", True, True, g=1.0)
 [put(mu, tf - 1.35, tuba(m, .3), .34, 0, .4) for m in (38, 45)]; [put(mu, tf - 1.35, pizz(m), .16, .2, .5) for m in (62, 66, 69, 74)]; put(mu, tf - 1.35, thud(50, .25), .4); put(mu, tf - .85, triangle(), .5, .3, .8)
 # réverbération courte par convolution, puis la musique s'efface un peu sous les gros effets
 ir = nz(1.3, 200, 5500) * ex(1.3, 4.2); L = 1 << int(np.ceil(np.log2(N + len(ir)))); R = np.fft.rfft(rev, L); wet = np.stack([np.fft.irfft(R * np.fft.rfft(np.roll(ir, k), L), L)[:N] for k in (0, 370)], 1) * .02
