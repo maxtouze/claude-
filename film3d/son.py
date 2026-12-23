@@ -34,7 +34,7 @@ def play(n, t, g):
     elif n == "boom": P(boom(), 1.0, 0, .35); [put(fx, t + .15 + r(0, 1.2), metal([r(2500, 6500), r(3000, 8000)], .35, 16), .1, r(-.8, .8), .4) for _ in range(38)]
     elif n == "ring": P(fade(np.sin(2 * np.pi * 3900 * tt(3.4)) * ex(3.4, .9), .01, 1), .05); P(fade(nz(4, 40, 260), .2, 2.5), .16)
     elif n == "bip": P(fade(np.sin(2 * np.pi * 1000 * tt(.95)), .004, .01), .17)
-    elif n == "sea": d = max(1, g); y = fade(nz(d, 60, 700) * (.6 + .4 * np.sin(2 * np.pi * tt(d) / 1.7)) + nz(d, 1800, 7000) * .25, .1, .5); put(fx, t, y, .3)
+    elif n == "sea": d = max(1, g); y = fade(nz(d, 60, 700) * (.6 + .4 * np.sin(2 * np.pi * tt(d) / 1.7)) + nz(d, 1800, 7000) * .25, .1, .5); put(fx, t, y, .19)
     elif n == "drum": P(thud(58, .6, 7), .85, 0, .3); put(fx, t + .28, fade(nz(.4, 500, 3000), .15, .2), .12)
     elif n == "thunder": P(fade(nz(2.6, 25, 420), .03, 2) * (1 + .5 * np.sin(tt(2.6) * 23)), .75, 0, .4)
     elif n == "neon": P(np.concatenate([nz(.05, 2000, 9000), np.zeros(1800), nz(.07, 2000, 9000)]), .3); put(fx, t + .15, fade(np.sign(np.sin(2 * np.pi * 120 * tt(1.0))), .02, .7), .035)
@@ -70,6 +70,12 @@ def play(n, t, g):
         d = max(1, g); put(fx, t, fade(nz(d, 4200, 7500) * (.6 + .4 * np.sin(2 * np.pi * 13 * tt(d))), .5, .6), .035)
         for i in range(int(d * 1.6)): f = r(1700, 3400); put(fx, t + r(0, d - .5), fade(sw(f, f * r(.7, 1.4), r(.08, .2)), .02, .05), .05, r(-.9, .9), .8)
     elif n == "shine": P(sum(np.pad(metal([f, f * 2], 1.3, 3), (int(i * .06 * SR), int((5 - i) * .06 * SR))) for i, f in enumerate([784, 988, 1175, 1568, 1976])), .1, 0, .7)
+    elif n == "key": P(nz(.03, 1800, 7000) * ex(.03, 140) + sw(r(900, 1200), 700, .03) * ex(.03, 120) * .4, .3, r(-.2, .2), .15)
+    elif n == "scroll": [put(fx, t + 1.9 * (i / 34) ** 1.15, nz(.025, 2200, 9000) * ex(.025, 170), .2 * g, r(-.2, .2)) for i in range(34)]
+    elif n == "gasp": P(fade(nz(.55, 900, 5200), .42, .08), .34)
+    elif n == "msg": P(sw(520, 980, .09) * ex(.09, 18), .3, .1, .2)
+    elif n == "msgin": P(np.concatenate([sw(880, 870, .08) * ex(.08, 22), sw(660, 650, .14) * ex(.14, 18)]), .3, -.1, .2)
+    elif n == "roll": d = 1.4 * g; put(fx, t, fade(nz(d, 120, 900) * (.7 + .3 * np.sin(2 * np.pi * 23 * tt(d))), .1, .4), .3); put(fx, t + .1, fade(sw(1500, 1900, d * .5) * np.sin(2 * np.pi * 9 * tt(d * .5)), .1, .2), .02)
     else: print("son inconnu", n)
 ST = {}
 for s in info["shots"]:
@@ -77,37 +83,83 @@ for s in info["shots"]:
     for e in s.get("sfx", []):
         n, t = e[0], e[1]; play(n, t, e[2] if len(e) > 2 else 1)
 # le gain des nappes longues (mer, jungle) est leur durée : on ne multiplie pas
-# ---------- musique : 96 à la noire, marche discrète en ré mineur, majeure à partir de l'Amazonie
-hz = lambda m: 440 * 2 ** ((m - 69) / 12); BT = 60 / 96; BAR = BT * 4
-def pluck(m, d=.5, k=7): t = tt(d); return (np.sin(2 * np.pi * hz(m) * t) + .35 * np.sin(4 * np.pi * hz(m) * t) + .15 * np.sin(6 * np.pi * hz(m) * t)) * np.exp(-t * k)
-def pad(ms, d): t = tt(d); return fade(sum(np.sin(2 * np.pi * hz(m) * t * (1 + q)) + .3 * np.sin(4 * np.pi * hz(m) * t * (1 - q)) for m in ms for q in (-.0015, .0015)) / len(ms) / 2, .35, .5)
-def rim(): return nz(.05, 1800, 8000) * ex(.05, 90)
-def section(a, b, ch, mode):
-    t = a; i = 0
-    while t < b - .05:
-        r0 = ch[i % len(ch)]; d = min(BAR, b - t)
-        if mode != "tension" or i % 1 == 0: put(mu, t, pad(r0, d + (.3 if t + d < b - .4 else 0)), .10 if mode != "ample" else .15, 0, .3)
-        if mode in ("marche", "ample"):
-            for k, st in enumerate([0, 1.5, 2, 3, 3.5]):
-                if t + st * BT < b: put(mu, t + st * BT, pluck(r0[0] - 12, .45, 6), .30)
-            for k in range(8):
-                if t + k * BT / 2 < b and (k in (0, 3, 6) or mode == "ample"): put(mu, t + k * BT / 2, pluck(r0[(k * 2) % len(r0)] + 12, .4, 9), .075, (-1) ** k * .4, .4)
+# ---------- musique : une fanfare de soldats de plomb qui joue sans conviction. Un seul thème, des silences secs sur les chutes.
+hz = lambda m: 440 * 2 ** ((m - 69) / 12)
+def har(m, d, amps, vib=0.0):
+    t = tt(d); f = hz(m); ph = 2 * np.pi * f * t + vib * np.sin(2 * np.pi * 5.2 * t) * np.minimum(1, t * 4); return sum(a * np.sin(k * ph) for k, a in amps if k * f < 15000)
+def formant(m, n, peaks): f = hz(m); return [(k, sum(g / (1 + ((k * f - c) / w) ** 2) for c, w, g in peaks) + .5 / k ** 1.6) for k in range(1, n)]
+def env(y, a=.012, r=.06): return fade(y, a, r)
+def basson(m, d): return env(har(m, d, formant(m, 16, [(480, 160, .9), (1150, 250, .3)]), .12) * (0.75 + .25 * np.exp(-tt(d) * 9)), .018, .05) * .34
+def tuba(m, d): return env(np.tanh(har(m, d, [(1, 1), (2, .6), (3, .35), (4, .18), (5, .09)]) * .8), .02, .07) * (1 - .35 * tt(d) / d)
+def pizz(m, d=.42): return har(m, d, [(1, 1), (2, .55), (3, .3), (4, .16), (6, .07)]) * np.exp(-tt(d) * 11) + nz(d, 900, 4000) * ex(d, 160) * .25
+def fifre(m, d): return env(har(m, d, [(1, 1), (2, .16), (3, .05)], .2) + nz(d, 1800, 6000) * .05, .02, .05) * .5
+def cloche(m, d=1.6): return har(m, d, [(1, 1), (2.76, .28), (5.4, .1)]) * np.exp(-tt(d) * 3) * .6
+def orgue(m, d): return env(har(m, d, [(1, .8), (2, .7), (3, .45), (4, .4), (6, .2), (8, .15)], .1), .008, .03) * .32
+def guitare(m, d=1.5): return har(m, d, [(1, 1), (2, .5), (3, .28), (4, .13), (5, .08)]) * np.exp(-tt(d) * 3.2) * .8
+def nappe(ms, d): t = tt(d); return fade(sum(np.sin(2 * np.pi * hz(m) * t * (1 + q)) + .25 * np.sin(4 * np.pi * hz(m) * t * (1 - q)) for m in ms for q in (-.0015, .0015)) / len(ms) / 2, .5, .7)
+def caisse(g=1): return (nz(.13, 1400, 8000) * ex(.13, 32) + np.sin(2 * np.pi * 190 * tt(.13)) * ex(.13, 45) * .5) * g
+def triangle(): return har(100, .7, [(1, 1), (2.7, .5)]) * np.exp(-tt(.7) * 6) * .25
+# thème, 4 mesures à 4 temps : (temps, note, durée). La réponse arrive toujours un peu trop tard.
+TH = [(0, 62, .4), (1, 65, .3), (1.5, 62, .3), (2, 57, .7), (4, 57, .3), (4.5, 58, .3), (5, 57, .3), (5.5, 56, .3), (6, 57, .7), (8, 62, .4), (9, 65, .3), (9.5, 62, .3), (10, 67, .5), (11, 65, .5), (12, 64, .4), (13, 61, .4), (14.5, 62, .35)]
+CH = [([38, 45], [62, 65, 69]), ([33, 40], [61, 64, 67]), ([38, 43], [62, 65, 70]), ([33, 38], [61, 64, 69])]; MAJ = {65: 66, 58: 59, 70: 71}
+mj = lambda m, on: MAJ.get(m, m) if on else m
+def theme(a, b, bpm=96, lead="basson", maj=False, full=False, comp=True, up=0, g=1.0, lent=1.0):
+    B = 60 / bpm; L = {"basson": basson, "fifre": fifre, "orgue": orgue, "tuba": tuba}.get(lead); t0 = a; q = 0; rd = lambda: rs.uniform(-.006, .009)
+    while t0 < b - .1:
+        for bt, m, d in TH:
+            t = t0 + bt * B
+            if L and t < b - .12: put(mu, t + rd(), L(mj(m, maj) + up, min(d * B * lent * 1.25, b - t)), .5 * g * (.36 if lead == "tuba" else 1), .08, .3)
+            if full and t < b - .12 and (q or bt >= 8 or maj): put(mu, t + .008, fifre(mj(m, maj) + 24, d * B), .13 * g, -.35, .5)
+        for i, (bs, ch) in enumerate(CH):
             for k in range(4):
-                if t + k * BT < b: put(mu, t + k * BT, thud(52, .25, 16) if k % 2 == 0 else rim() * 2, .30 if k % 2 == 0 else .12)
-                if t + (k + .5) * BT < b: put(mu, t + (k + .5) * BT, rim(), .10, .3)
-        elif mode == "tension":
-            for k in range(4):
-                if t + k * BT < b: put(mu, t + k * BT, pluck(r0[0] - 12, .3, 10), .16)
-        t += BAR; i += 1
-Dm, Bb, Gm, A7, F, C, Dsus = [50, 57, 62, 65], [46, 53, 58, 62], [43, 55, 58, 62], [45, 52, 57, 61], [53, 57, 60, 65], [48, 55, 60, 64], [50, 57, 62, 64]
-D, G, Bm, A = [50, 57, 62, 66], [43, 55, 59, 62], [47, 54, 59, 62], [45, 57, 61, 64]
-section(.2, 6.95, [Dm, Dsus], "tension")                                                   # musée ; silence avant l'explosion
-section(ST["suite"][0] + .4, ST["algo"][0], [Dm, Bb, Gm, A7], "marche"); section(ST["algo"][0], ST["ancienne"][0], [Dm, A7], "tension")
-section(ST["ancienne"][0], ST["armee"][0] - .3, [Dm, Gm], "marche"); section(ST["armee"][0] + 3.62, ST["banquiere"][0], [Dm, F, C, Bb], "ample")
-section(ST["banquiere"][0], ST["foule"][0] - 1.3, [A7, Dm], "tension"); section(ST["foule"][0] + 1.7, ST["sac"][0], [F, C, Bb, C], "ample"); section(ST["patinoire"][0], ST["amazonie"][0], [Dm, F, C, Bb], "marche")
-section(ST["amazonie"][0], ST["appli"][0], [D, Bm, G, A], "doux"); section(ST["appli"][0], ST["fin"][1] - .2, [D, A, G, D], "ample")
+                t = t0 + (i * 4 + k) * B
+                if t > b - .12: break
+                if k % 2 == 0:
+                    if comp: put(mu, t, tuba(bs[k // 2], .42 * B), .46 * g, -.1, .15)
+                    if full: put(mu, t, thud(50, .2, 18), .30 * g)
+                else:
+                    if comp: [put(mu, t + j * .006, pizz(mj(m, maj)), .11 * g, .25, .3) for j, m in enumerate(CH[0][1] if (i, k) == (3, 3) else ch)]
+                    if full: put(mu, t, caisse(), .34 * g, .1, .25); put(mu, t + B * .5, caisse(.5), .24 * g, .1, .2); put(mu, t + B * .75, caisse(.4), .22 * g, .1, .2)
+        if comp and t0 + 15 * B < b: put(mu, t0 + 15 * B, triangle(), .35 * g, .4, .5)
+        t0 += 16 * B; q += 1
+def roulement(a, b, g=.3):
+    n = int((b - a) * 21)
+    for i in range(n): put(mu, a + (b - a) * i / n, caisse(.35 + .65 * i / n), g * (.3 + .7 * i / n), rs.uniform(-.1, .1), .2)
+def spa(a, b): # musique d'ascenseur bienveillante : le thème en clochettes, en majeur
+    put(mu, a, nappe([62, 66, 69, 73], b - a), .13, 0, .4)
+    for bt, m, d in TH:
+        if a + bt * .5 < b - .1: put(mu, a + bt * .5, cloche(mj(m, True) + 24, 1.3), .085, .3 * (-1) ** int(bt), .7)
+def poum(t, m=38, g=.55): put(mu, t, tuba(m, .3), g, 0, .3)
+q_ = lambda k, i, e="at": next(s for s in info["shots"] if s["key"] == k)["cues"][i][e]
+f_ = lambda k: ST[k][0]
+theme(.35, q_("hook", 3) + .25, 88, g=.85)                                    # musée ; silence dès que le missile part
+poum(q_("apres", 1, "end") + .1, 38, .4)                                       # « Je l'ai jamais reçu. » … poum
+theme(f_("suite") + 1.4, ST["suite"][1], 88, "tuba", comp=False, up=-24, g=.9)
+theme(f_("galere") + .2, q_("galere", 2) - .1, 60 / .85 * 2, "basson", up=-12, comp=False, g=.75, lent=1.3)  # calé sur le tambour des rameurs
+theme(f_("depot") + .1, q_("depot", 1) - .05, 100, g=.8); theme(q_("depot", 1), q_("depot", 2, "end") - .5, 152, full=True, g=.8)  # la recherche s'emballe, puis s'arrête net
+c0 = q_("algo", 0); tL = c0 + (q_("algo", 0, "end") - c0) * .52; spa(f_("algo"), tL)
+put(mu, tL + .1, nappe([38, 39, 45], q_("algo", 1) + 1.4 - tL), .24, 0, .3); poum(q_("algo", 2, "end") + .15, 38, .45)
+theme(f_("ancienne") + .15, q_("ancienne", 1) + 1.6, 92, up=-12, g=.95); poum(q_("ancienne", 2, "end") + .75, 33, .4)
+tA = f_("armee"); tl = q_("armee", 1); tl += (q_("armee", 1, "end") - tl) * .36; roulement(tA + .5, tl - .12, .34); theme(tl + .55, ST["armee"][1], 104, "basson", True, True, g=1.15)
+spa(f_("modo"), f_("modo") + 1.33); theme(f_("modo") + 2.4, f_("cout") - .05, 100, "basson", True, True, g=.85); theme(f_("cout") + .1, q_("cout", 0, "end"), 96, g=.8)
+theme(f_("banquiere") + .1, q_("banquiere", 2) - .1, 176, "basson", full=True, up=12, g=.7); theme(q_("banquiere", 2) + .2, ST["banquiere"][1] - 1.35, 88, "tuba", comp=False, up=-24, g=.7)
+theme(f_("foule") + .1, q_("foule", 1) - .05, 96, comp=False, g=.8); roulement(q_("foule", 1), q_("foule", 1) + 1.7, .28); theme(q_("foule", 1) + 1.8, ST["foule"][1] - .1, 104, "basson", True, True, g=1.0)
+[poum(f_("sac") + .46 + i * .92, 38 if i % 2 == 0 else 33, .4) for i in range(3)]
+theme(f_("patinoire") + .1, q_("patinoire", 1) + .7, 120, "orgue", True, comp=False, g=1.0, lent=.9)   # l'orgue de la patinoire
+AM = [[50, 57, 62, 66, 69], [47, 54, 62, 66, 71], [43, 55, 62, 67, 71], [45, 52, 61, 64, 69]]; t = f_("amazonie") + .1; i = 0   # Micka : pas de blague, une guitare
+while t < ST["amazonie"][1] - .2:
+    ch = AM[i % 4]; put(mu, t, nappe(ch[1:], min(3.0, ST["amazonie"][1] - t + .2)), .12, 0, .3)
+    for k, j in enumerate([0, 2, 3, 4, 3, 2]):
+        if t + k * .43 < ST["amazonie"][1] - .1: put(mu, t + k * .43, guitare(ch[j]), .23, .15, .4)
+    t += 2.58; i += 1
+theme(f_("appli") + .05, f_("recu") - .05, 104, "basson", True, True, g=.95); theme(f_("recu") + 1.4, ST["recu"][1], 88, "basson", True, g=.75); tf = ST["fin"][1]; theme(f_("fin") + .15, tf - 1.5, 104, "basson", True, True, g=1.0)
+[put(mu, tf - 1.35, tuba(m, .3), .34, 0, .4) for m in (38, 45)]; [put(mu, tf - 1.35, pizz(m), .16, .2, .5) for m in (62, 66, 69, 74)]; put(mu, tf - 1.35, thud(50, .25), .4); put(mu, tf - .85, triangle(), .5, .3, .8)
 # réverbération courte par convolution, puis la musique s'efface un peu sous les gros effets
 ir = nz(1.3, 200, 5500) * ex(1.3, 4.2); L = 1 << int(np.ceil(np.log2(N + len(ir)))); R = np.fft.rfft(rev, L); wet = np.stack([np.fft.irfft(R * np.fft.rfft(np.roll(ir, k), L), L)[:N] for k in (0, 370)], 1) * .02
 e = np.abs(fx).max(1); h = 2205; en = np.array([e[i:i + h].max() for i in range(0, N, h)]); en = np.interp(np.arange(N), np.arange(len(en)) * h, np.convolve(en, np.ones(5) / 5, "same")); duck = 1 / (1 + 1.6 * en)
-mx = fx * .8 + mu * .95 * duck[:, None] + wet; mx[-int(.7 * SR):] *= np.linspace(1, 0, int(.7 * SR))[:, None]
+mx = fx * .8 + nz(T, 60, 1200)[:N, None] * .004 + mu * .95 * duck[:, None] + wet; mx[-int(.7 * SR):] *= np.linspace(1, 0, int(.7 * SR))[:, None]
 mx = np.tanh(mx / (np.percentile(np.abs(mx), 99.7) + 1e-9) * .75) * .92; w = wave.open(sys.argv[2], "wb"); w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((mx * 32767).astype("<i2").tobytes()); w.close(); print("ok", T, "crête", np.abs(mx).max())
+
+if "--bilan" in sys.argv:
+    db = lambda x: 20 * np.log10(np.sqrt(np.mean(x ** 2)) + 1e-6)
+    for k, (a, b) in ST.items(): i, j = int(a * SR), int(b * SR); print(f"{k:10s} musique {db(mu[i:j] * .95 * duck[i:j, None]):6.1f}  bruitages {db(fx[i:j] * .8):6.1f}  total {db(mx[i:j]):6.1f}")
