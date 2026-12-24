@@ -140,11 +140,11 @@ theme(W("suite", 1.4), ST["suite"][1], 88, "tuba", comp=False, up=-24, g=.9)
 theme(f_("galere") + .2, q_("galere", 2) - .1, 60 / .85 * 2 * 1.05, "basson", up=-12, comp=False, g=.75, lent=1.3)  # calé sur le tambour des rameurs
 theme(f_("depot") + .1, q_("depot", 2, "end") - .05, 104, g=.75)  # s'arrête net sur le bon porte-plaques
 c0 = q_("algo", 0); tL = c0 + (q_("algo", 0, "end") - c0) * .5; spa(f_("algo"), tL)
-put(mu, tL + .1, nappe([38, 39, 45], q_("algo", 1, "end") + .1 - tL), .24, 0, .3); poum(q_("algo", 3, "end") + .2, 38, .45)
-theme(f_("ancienne") + .15, q_("ancienne", 5, "end"), 100, up=-12, g=.95); poum(q_("ancienne", 6, "end") + .25, 33, .4)
-tA = f_("armee"); tl = q_("armee", 1); tl += (q_("armee", 1, "end") - tl) * .36; roulement(W("armee", .5), tl - .12, .34); theme(tl + .55, ST["armee"][1], 112, "basson", True, True, g=1.15)
-spa(f_("modo"), W("modo", 1.33)); theme(W("modo", 2.4), f_("cout") - .05, 108, "basson", True, True, g=.85); theme(f_("cout") + .1, q_("cout", 0, "end"), 96, g=.8)
-theme(f_("banquiere") + .1, q_("banquiere", 2) - .1, 176, "basson", full=True, up=12, g=.7); theme(q_("banquiere", 2) + .2, ST["banquiere"][1] - 1.35, 88, "tuba", comp=False, up=-24, g=.7)
+put(mu, tL + .1, nappe([38, 39, 45], q_("algo", 1, "end") + .1 - tL), .24, 0, .3); poum(q_("algo", 2, "end") + .2, 38, .45)
+theme(f_("ancienne") + .15, q_("ancienne", 5, "end") + .3, 100, up=-12, g=.95); poum(q_("ancienne", 6, "end") + .25, 33, .4)
+tA = f_("armee"); tl = q_("armee", 1); tl += (q_("armee", 1, "end") - tl) * .36; poum(tA + .05, 38, .4); roulement(q_("armee", 0, "end") + .1, tl - .12, .34); theme(tl + .55, ST["armee"][1], 112, "basson", True, True, g=1.15)
+spa(f_("modo"), W("modo", .78)); theme(W("modo", 1.6), f_("cout") - .05, 108, "basson", True, True, g=.85); theme(f_("cout") + .1, q_("cout", 0, "end"), 96, g=.8)
+theme(f_("banquiere") + .1, q_("banquiere", 1) - .1, 176, "basson", full=True, up=12, g=.7); theme(q_("banquiere", 1) + .1, ST["banquiere"][1] - 1.35, 88, "tuba", comp=False, up=-24, g=.7)
 theme(f_("foule") + .1, q_("foule", 1) - .05, 96, comp=False, g=.8); roulement(q_("foule", 1), q_("foule", 1) + 1.7, .28); theme(q_("foule", 1) + 1.8, ST["foule"][1] - .1, 112, "basson", True, True, g=1.0)
 [poum(W("sac", .46 + i * .92), 38 if i % 2 == 0 else 33, .4) for i in range(3)]
 theme(f_("patinoire") + .1, q_("patinoire", 1) + .7, 120, "orgue", True, comp=False, g=1.0, lent=.9)   # l'orgue de la patinoire
@@ -154,7 +154,7 @@ while t < ST["amazonie"][1] - .2:
     for k, j in enumerate([0, 2, 3, 4, 3, 2]):
         if t + k * .43 < ST["amazonie"][1] - .1: put(mu, t + k * .43, guitare(ch[j]), .23, .15, .4)
     t += 2.58; i += 1
-theme(f_("appli") + .05, f_("recu") - .05, 112, "basson", True, True, g=.95); theme(W("recu", 1.4), ST["recu"][1], 88, "basson", True, g=.75); tf = ST["fin"][1]; theme(f_("fin") + .15, tf - 1.5, 112, "basson", True, True, g=1.0)
+theme(f_("appli") + .05, f_("recu") - .05, 112, "basson", True, True, g=.95); theme(W("recu", 1.4), ST["recu"][1], 88, "basson", True, g=.75); theme(f_("belote") + .1, q_("belote", 1) + .35, 100, "basson", g=.8); poum(q_("belote", 1, "end") + .4, 38, .5); tf = ST["fin"][1]; theme(f_("fin") + .15, tf - 1.5, 112, "basson", True, True, g=1.0)
 [put(mu, tf - 1.35, tuba(m, .3), .34, 0, .4) for m in (38, 45)]; [put(mu, tf - 1.35, pizz(m), .16, .2, .5) for m in (62, 66, 69, 74)]; put(mu, tf - 1.35, thud(50, .25), .4); put(mu, tf - .85, triangle(), .5, .3, .8)
 # réverbération courte par convolution, puis la musique s'efface un peu sous les gros effets
 ir = nz(1.3, 200, 5500) * ex(1.3, 4.2); L = 1 << int(np.ceil(np.log2(N + len(ir)))); R = np.fft.rfft(rev, L); wet = np.stack([np.fft.irfft(R * np.fft.rfft(np.roll(ir, k), L), L)[:N] for k in (0, 370)], 1) * .02

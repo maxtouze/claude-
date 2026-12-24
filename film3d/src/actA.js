@@ -1,6 +1,6 @@
 import { THREE, Stage, mat, clamp, lerp, prog, E, key, rng, wob, shake, canvasTex } from "./engine.js";
 import { fig, crowdGeo, beretGeo, OLIVE, TAN, NAVY, GREY, BLUEG, BLACKP, MAROON, SAND } from "./figure.js";
-import * as P from "./props.js"; const { M, G, box, cyl, panel, textTex, setI, inst } = P;
+import * as P from "./props.js"; import { VOIX } from "./voix.js"; const { M, G, box, cyl, panel, textTex, setI, inst } = P;
 const HP = Math.PI / 2, add3 = (a, b) => a.map((x, i) => x + b[i]);
 export const NICO = { vest: false, head: "beret", color: OLIVE };
 // caméra par clés : [t, [pos], [cible], fov, ease]
@@ -60,6 +60,7 @@ function buildHook() {
     else camK(st, t, [[tHit, [-0.5, 1.7, 5.4], [0, 1.9, 0], 42], [tHit + 0.9, [-0.5, 1.7, 7.0], [0, 1.9, 0], 42]], { shake: shake(t, tHit, 0.5, 0.9), ap: 0.6 });
   } };
 }
+const BIP = VOIX.apres?.bip ?? 1.2; // seconde du gros mot dans la réplique
 function buildApres() {
   const m = museum(), { st, nico } = m; m.gl.visible = m.v.visible = m.tag.visible = false; m.posts.visible = false; m.vis.forEach((f) => (f.visible = false)); m.st.key.intensity = 5; st.kd.pos = [2.6, 8, 7]; st.kd.target = [0, 1.4, 2]; st.point(0xffa050, 14, [-2.4, 2.6, 3.6], 8); st.point(0xffd9a8, 9, [0.6, 2.7, 5.6], 6);
   nico.mat.userData.u.soot_.value = 0.62; const NX = -0.1, NZ = 2.9, R = rng(6);
@@ -71,7 +72,7 @@ function buildApres() {
   const cg = st.add(new THREE.Group()), ct = P.carton(0.72, 0.5, 0.5, { label: false }); ct.position.y = -0.25; cg.add(ct); ct.add(panel(textTex("GILET\n400 €", { w: 256, h: 160, bg: "#f3efe6", fg: "#14202e", size: 62 }), 0.42, 0.262, 0, 0.21, 0.3));
   const puff = new P.Smoke(st, Array.from({ length: 20 }, (_, i) => { const a = R() * 6.28, q = R(); return { t0: 0, pos: [NX + (R() - 0.5) * 0.4, 1.12, NZ + 0.5 + (R() - 0.5) * 0.3], vel: [Math.cos(a) * 0.55 * q, 1.7 + R() * 1.5, -0.55 + Math.sin(a) * 0.4 * q], s0: 0.07, s1: 0.34, life: 1.0 + R() * 0.7, grey: 0.5, drag: 1.4 }; }));
   return { st, update(t, c) {
-    const tO = c[1].end - 0.15, tb = c[2].at + (c[2].end - c[2].at) * 0.46; sm.update(t); m.st.grade.white = 0; st.grade.exposure = 1.4; nico.at(NX, 0, NZ, 0.05).rest(); nico.tilt.rotation.x = 0;
+    const tO = c[1].end - 0.15, tb = c[2].at + BIP; sm.update(t); m.st.grade.white = 0; st.grade.exposure = 1.4; nico.at(NX, 0, NZ, 0.05).rest(); nico.tilt.rotation.x = 0;
     const fo = 1 - prog(t, tO + 0.32, 0.12), fk = 1 + 0.16 * Math.sin(t * 23) + 0.1 * Math.sin(t * 41 + 1); fl.forEach((f, i) => { f.visible = fo > 0; f.scale.set(fo * (1 + 0.08 * Math.sin(t * 31 + i)), Math.max(0.01, fo * fk), fo); f.rotation.z = Math.sin(t * 11 + i) * 0.14; }); flL.intensity = 2 * fo * fk;
     puff.p.forEach((p, i) => (p.t0 = tO + 0.06 + (i % 9) * 0.012)); puff.update(t);
     const jolt = t > tO ? 0.05 * Math.exp(-(t - tO) * 8) * Math.cos((t - tO) * 26) : 0; cg.position.set(NX, 0.98 - jolt, NZ + 0.52); cg.rotation.set(0.3, 0, 0); ct.open(E.back(prog(t, tO, 0.3)));
@@ -142,9 +143,9 @@ function buildGalere() {
   } };
 }
 export const A = [
-  { key: "hook", lead: 0.25, cues: [["En 2023,", 0.12], ["j'ai acheté le gilet d'occasion le plus cher du monde.", 0.18], ["Il m'a coûté 50 400 €.", 1.6], ["Et non, à ce prix-là, il faisait pas pare-missile.", 1.55]], build: buildHook, sfx: (c) => [["click", 0.1], ["hum", 0.15], ...Array.from({ length: 9 }, (_, i) => ["step", 0.3 + i * 0.29, 0.6]), ["clank", c[2].end + 0.22], ["alarm", c[3].at + 0.4], ["rocket", c[3].at + 0.1], ["slow", c[3].end + 0.1], ["boom", c[3].end + 0.75]] },
-  { key: "apres", lead: 0.9, cps: 16, cues: [["Il faisait rien, d'ailleurs.", 0.35], ["Je l'ai jamais reçu.", 1.5], ["Bref. Je me suis fait ████ de 400 balles.", 0.9]], build: buildApres, sfx: (c) => { const tO = c[1].end - 0.15; return [["ring", 0], ["cardboard", tO], ["psst", tO + 0.05], ["whoosh", tO + 0.05, 0.6], ["bip", c[2].at + (c[2].end - c[2].at) * 0.46 - 0.02]]; } },
-  { key: "suite", set: "cash", fn: "suite", lead: 0.1, cues: [["Et les 50 000 ? Ça, c'est la suite.", 1.15]], build: buildCash, sfx: () => [["lamp", 0.55], ["lamp", 0.95], ["lamp", 1.35, 1.2]] },
-  { key: "galere", lead: 0.1, cues: [["Si t'es militaire, tu sais déjà qu'acheter du matos d'occasion,", 0.05], ["c'est la galère.", 1.5], ["T'as deux options.", 1.5]], build: buildGalere, sfx: (c, d) => [["sea", 0, d], ...Array.from({ length: Math.floor(d / 0.85) }, (_, i) => ["drum", i * 0.85 + 0.2]), ["thunder", c[1].at + 0.35], ["neon", c[2].at + 0.15], ["neon", c[2].at + 0.45], ["door", c[2].at + 1.0]] },
+  { key: "hook", lead: 0.25, cues: [["En 2023,", 0.12], ["j'ai acheté le gilet d'occasion le plus cher du monde.", 0.18], ["Il m'a coûté 50 400 €.", 1.3], ["Et non, à ce prix-là, il faisait pas pare-missile.", 1.55]], build: buildHook, sfx: (c) => [["click", 0.1], ["hum", 0.15], ...Array.from({ length: 9 }, (_, i) => ["step", 0.3 + i * 0.29, 0.6]), ["clank", c[2].end + 0.22], ["alarm", c[3].at + 0.4], ["rocket", c[3].at + 0.1], ["slow", c[3].end + 0.1], ["boom", c[3].end + 0.75]] },
+  { key: "apres", lead: 0.9, cps: 16, cues: [["Il faisait rien, d'ailleurs.", 0.25], ["Je l'ai jamais reçu !", 1.1], ["Bref. Je me suis fait n#@!% 400 balles.", 0.6, { dit: "Bref. Je me suis fait niquer 400 balles." }]], build: buildApres, sfx: (c) => { const tO = c[1].end - 0.15; return [["ring", 0], ["cardboard", tO], ["psst", tO + 0.05], ["whoosh", tO + 0.05, 0.6]]; } },
+  { key: "suite", set: "cash", fn: "suite", lead: 0.1, cues: [["Et les 50 000 ? Ça, c'est la suite.", 0.7]], build: buildCash, sfx: () => [["lamp", 0.55], ["lamp", 0.95], ["lamp", 1.35, 1.2]] },
+  { key: "galere", lead: 0.1, cues: [["Si t'es militaire, tu le sais :|acheter du matos d'occasion,", 0.05], ["c'est la galère.", 0.9], ["T'as deux options.", 1.5]], build: buildGalere, sfx: (c, d) => [["sea", 0, d], ...Array.from({ length: Math.floor(d / 0.85) }, (_, i) => ["drum", i * 0.85 + 0.2]), ["thunder", c[1].at + 0.35], ["neon", c[2].at + 0.15], ["neon", c[2].at + 0.45], ["door", c[2].at + 1.0]] },
 ];
 export { buildCash, museum };

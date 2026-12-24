@@ -1,0 +1,328 @@
+[
+{
+"key": "hook",
+"i": 0,
+"a": 0.055,
+"b": 1.38,
+"txt": "En 2023,"
+},
+{
+"key": "hook",
+"i": 1,
+"a": 1.441,
+"b": 4.001,
+"txt": "j'ai acheté le gilet d'occasion le plus cher du monde."
+},
+{
+"key": "hook",
+"i": 2,
+"a": 4.762,
+"b": 6.612,
+"txt": "Il m'a coûté 50 400 €."
+},
+{
+"key": "hook",
+"i": 3,
+"a": 7.368,
+"b": 9.963,
+"txt": "Et non, à ce prix-là, il faisait pas pare-missile."
+},
+{
+"key": "apres",
+"i": 0,
+"a": 10.515,
+"b": 12.119,
+"txt": "Il faisait rien, d'ailleurs."
+},
+{
+"key": "apres",
+"i": 1,
+"a": 12.413,
+"b": 13.782,
+"txt": "Je l'ai jamais reçu !"
+},
+{
+"key": "apres",
+"i": 2,
+"a": 14.033,
+"b": 16.227,
+"txt": "Bref. Je me suis fait niquer 400 balles.",
+"mot": [
+15.15,
+15.47
+]
+},
+{
+"key": "suite",
+"i": 0,
+"a": 16.749,
+"b": 19.224,
+"txt": "Et les 50 000 ? Ça, c'est la suite."
+},
+{
+"key": "galere",
+"i": 0,
+"a": 19.897,
+"b": 23.044,
+"txt": "Si t'es militaire, tu le sais :|acheter du matos d'occasion,"
+},
+{
+"key": "galere",
+"i": 1,
+"a": 23.044,
+"b": 23.916,
+"txt": "c'est la galère."
+},
+{
+"key": "galere",
+"i": 2,
+"a": 24.377,
+"b": 25.125,
+"txt": "T'as deux options."
+},
+{
+"key": "depot",
+"i": 0,
+"a": 25.645,
+"b": 27.703,
+"txt": "Soit tu vas sur une marketplace grand public."
+},
+{
+"key": "depot",
+"i": 1,
+"a": 27.904,
+"b": 29.207,
+"txt": "Sauf que là, c'est Bagdad :"
+},
+{
+"key": "depot",
+"i": 2,
+"a": 29.489,
+"b": 33.001,
+"txt": "ton porte-plaques est planqué|entre les plaques de cuisson|et les plaques d'immatriculation."
+},
+{
+"key": "algo",
+"i": 0,
+"a": 33.427,
+"b": 35.535,
+"txt": "Et ça, c'est si tu t'es pas déjà fait bannir."
+},
+{
+"key": "algo",
+"i": 1,
+"a": 35.797,
+"b": 39.979,
+"txt": "Parce que pour un algorithme de friperie,|un porte-chargeur,|c'est du grand banditisme."
+},
+{
+"key": "algo",
+"i": 2,
+"a": 40.624,
+"b": 41.395,
+"txt": "C'est une poche."
+},
+{
+"key": "ancienne",
+"i": 0,
+"a": 42.024,
+"b": 43.221,
+"txt": "Soit tu fais à l'ancienne :"
+},
+{
+"key": "ancienne",
+"i": 1,
+"a": 43.404,
+"b": 44.142,
+"txt": "Facebook,"
+},
+{
+"key": "ancienne",
+"i": 2,
+"a": 44.142,
+"b": 45.021,
+"txt": "Telegram,"
+},
+{
+"key": "ancienne",
+"i": 3,
+"a": 45.021,
+"b": 45.725,
+"txt": "le pote d'un pote."
+},
+{
+"key": "ancienne",
+"i": 4,
+"a": 46.142,
+"b": 47.587,
+"txt": "Y'a zéro garantie, mais bon…"
+},
+{
+"key": "ancienne",
+"i": 5,
+"a": 47.837,
+"b": 50.095,
+"txt": "tu croises les doigts,|et en général, ça se passe bien."
+},
+{
+"key": "ancienne",
+"i": 6,
+"a": 50.618,
+"b": 51.923,
+"txt": "C'est là que j'ai acheté mon gilet."
+},
+{
+"key": "armee",
+"i": 0,
+"a": 52.475,
+"b": 54.41,
+"txt": "Alors j'ai réagi de façon proportionnée."
+},
+{
+"key": "armee",
+"i": 1,
+"a": 54.843,
+"b": 57.894,
+"txt": "J'ai créé Second Armor.|Le Vinted militaire."
+},
+{
+"key": "modo",
+"i": 0,
+"a": 58.329,
+"b": 59.635,
+"txt": "Plus d'algorithme qui panique."
+},
+{
+"key": "modo",
+"i": 1,
+"a": 59.804,
+"b": 60.922,
+"txt": "Que du matos tactique."
+},
+{
+"key": "escrow",
+"i": 0,
+"a": 61.212,
+"b": 63.826,
+"txt": "Et ton argent n'est envoyé qu'une fois|que t'as ton colis entre les mains."
+},
+{
+"key": "cout",
+"i": 0,
+"a": 64.287,
+"b": 68.448,
+"txt": "Voilà mes 50 400 € :|400 de gilet,|50 000 de plateforme."
+},
+{
+"key": "banquiere",
+"i": 0,
+"a": 68.824,
+"b": 70.774,
+"txt": "Maintenant, c'est ma banquière qui panique."
+},
+{
+"key": "banquiere",
+"i": 1,
+"a": 71.199,
+"b": 72.057,
+"txt": "Je lui ai dit d'arrêter."
+},
+{
+"key": "foule",
+"i": 0,
+"a": 72.521,
+"b": 73.795,
+"txt": "On a commencé tout petit,"
+},
+{
+"key": "foule",
+"i": 1,
+"a": 73.829,
+"b": 75.89,
+"txt": "et aujourd'hui, on est déjà plus de 10 000,"
+},
+{
+"key": "foule",
+"i": 2,
+"a": 75.89,
+"b": 78.379,
+"txt": "avec plus de 300 transactions notées cinq étoiles."
+},
+{
+"key": "sac",
+"i": 0,
+"a": 78.816,
+"b": 81.049,
+"txt": "Et comme ma banquière paniquait pas encore assez…"
+},
+{
+"key": "patinoire",
+"i": 0,
+"a": 81.362,
+"b": 82.926,
+"txt": "on a sponsorisé les Frères d'Armes,"
+},
+{
+"key": "patinoire",
+"i": 1,
+"a": 82.949,
+"b": 85.05,
+"txt": "autour d'un match caritatif|pour les blessés de guerre."
+},
+{
+"key": "amazonie",
+"i": 0,
+"a": 85.54,
+"b": 88.757,
+"txt": "Et on soutient Micka,|un ex-para qui part 5 jours en Amazonie"
+},
+{
+"key": "amazonie",
+"i": 1,
+"a": 88.9,
+"b": 90.927,
+"txt": "pour briser le silence|sur les blessures psychiques."
+},
+{
+"key": "amazonie",
+"i": 2,
+"a": 91.362,
+"b": 92.104,
+"txt": "Allez le suivre."
+},
+{
+"key": "appli",
+"i": 0,
+"a": 92.524,
+"b": 97.657,
+"txt": "Bref, si tu cherches du matos :|Second Armor.|Tout l'équipement tactique, au même endroit."
+},
+{
+"key": "recu",
+"i": 0,
+"a": 97.76,
+"b": 100.048,
+"txt": "Et cette fois, ton gilet,|tu le reçois."
+},
+{
+"key": "belote",
+"i": 0,
+"a": 100.609,
+"b": 103.086,
+"txt": "Et si tu veux vraiment perdre 400 balles…"
+},
+{
+"key": "belote",
+"i": 1,
+"a": 103.643,
+"b": 105.313,
+"txt": "perds-les à la belote, avec ta section."
+},
+{
+"key": "fin",
+"i": 0,
+"a": 105.86,
+"b": 109.486,
+"txt": "Merci pour votre soutien,|qui nous permet de rendre à ceux qui le méritent aussi."
+}
+]
